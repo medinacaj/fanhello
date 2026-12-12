@@ -22,7 +22,23 @@ test('verified owners onboard, staff approve, and only active owners publish the
  assert.equal(await store.request(b,profile),null);
  assert.equal(await store.review(b,requested.id,'ACTIVE'),false);
  await sql`INSERT INTO user_roles (user_id,role) VALUES (${staff},'MODERATOR')`;
- assert.equal(await store.review(staff,requested.id,'ACTIVE'),true);
+ assert.equal(await store.pendingReviews(b),null);
+ const first=(await store.pendingReviews(staff)).find(item=>item.id===requested.id);
+ assert.ok(first.version);
+ assert.equal(await store.review(staff,requested.id,'REJECTED',{expected:'DRAFT',version:first.version,reason:'Falta una biografía clara.'}),true);
+ assert.equal((await store.mine(a)).reviewReason,'Falta una biografía clara.');
+ assert.equal(await store.draft(a,{title:'Rejected creator cannot publish',body:'blocked'}),null);
+ const resubmitted=await store.request(a,{...profile,bio:'Texto corregido'});
+ assert.equal(resubmitted.status,'DRAFT');
+ assert.equal(resubmitted.id,requested.id);
+ assert.equal(await store.review(staff,requested.id,'ACTIVE',{expected:'DRAFT',version:first.version}),false);
+ const second=(await store.pendingReviews(staff)).find(item=>item.id===requested.id);
+ assert.notEqual(second.version,first.version);
+ const reviewAttempts=await Promise.all([
+  store.review(staff,requested.id,'ACTIVE',{expected:'DRAFT',version:second.version}),
+  store.review(staff,requested.id,'ACTIVE',{expected:'DRAFT',version:second.version})
+ ]);
+ assert.equal(reviewAttempts.filter(Boolean).length,1);
  assert.equal(await store.review(staff,requested.id,'ACTIVE'),false);
  const posted=await store.draft(a,{title:'Studio public fixture',body:'Real stored content'});
  assert.equal(posted.status,'DRAFT');
@@ -33,5 +49,5 @@ test('verified owners onboard, staff approve, and only active owners publish the
  assert.equal(await store.review(staff,requested.id,'SUSPENDED'),true);
  assert.equal((await db.listPublicPosts(50)).some(p=>p.id===posted.id),false);
  const [audit]=await sql`SELECT count(*)::integer AS n FROM creator_review_log WHERE creator_id=${requested.id}`;
- assert.equal(audit.n,2);
+ assert.equal(audit.n,3);
 });

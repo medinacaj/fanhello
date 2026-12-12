@@ -15,6 +15,7 @@ cleanup() {
 }
 trap cleanup EXIT
 export CREATORHUB_E2E_MAIL_FILE="$logs/message.eml"
+export CREATORHUB_E2E_STAFF_PASSWORD="$(node --input-type=module -e "import {randomBytes} from 'node:crypto'; console.log(randomBytes(24).toString('base64url'))")"
 node apps/api/src/seed-staff-e2e.ts
 python tests/smtp_sink.py "$CREATORHUB_E2E_MAIL_FILE" 3325 >"$logs/smtp.log" 2>&1 & smtp=$!
 DATABASE_URL="$CREATORHUB_TEST_DATABASE_URL" PORT=3001 NODE_ENV=development AUTH_ENABLE=true DEVELOPMENT_PAYMENT_MODE=sandbox \

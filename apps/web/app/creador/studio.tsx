@@ -1,6 +1,6 @@
 'use client';
 import {useCallback,useEffect,useState,type FormEvent} from 'react';
-type Profile={id:string;handle:string;displayName:string;bio:string;status:'DRAFT'|'ACTIVE'|'SUSPENDED'};
+type Profile={id:string;handle:string;displayName:string;bio:string;status:'DRAFT'|'ACTIVE'|'SUSPENDED'|'REJECTED';reviewReason?:string|null};
 type Post={id:string;title:string;body:string;status:'DRAFT'|'PUBLISHED';audience:'PUBLIC'|'PAID'};
 type View={profile:Profile|null;posts:Post[]};
 export function Studio({sandbox}:{sandbox:boolean}){
@@ -45,12 +45,13 @@ export function Studio({sandbox}:{sandbox:boolean}){
  </section>;
  if(state==='error'||!studio)return <p role="status">No pudimos cargar el estudio. <button onClick={refresh}>Reintentar</button></p>;
  return <>
-  {!studio.profile?<section className="state account">
-   <h2>Solicita tu perfil de creador</h2>
+  {(!studio.profile||studio.profile.status==='REJECTED')?<section className="state account">
+   <h2>{studio.profile?'Corrige y vuelve a enviar tu perfil':'Solicita tu perfil de creador'}</h2>
+   {studio.profile?.reviewReason&&<p className="body"><strong>Motivo del rechazo:</strong> {studio.profile.reviewReason}</p>}
    <form onSubmit={e=>submit(e,'profile')}>
-    <label>Nombre público<input name="displayName" maxLength={80} required/></label>
-    <label>Usuario (letras minúsculas, números y guion bajo)<input name="handle" minLength={3} maxLength={32} pattern="[a-z0-9_]{3,32}" required/></label>
-    <label>Biografía<textarea name="bio" maxLength={2000} rows={3}/></label>
+    <label>Nombre público<input name="displayName" defaultValue={studio.profile?.displayName} maxLength={80} required/></label>
+    <label>Usuario (letras minúsculas, números y guion bajo)<input name="handle" defaultValue={studio.profile?.handle} minLength={3} maxLength={32} pattern="[a-z0-9_]{3,32}" required/></label>
+    <label>Biografía<textarea name="bio" defaultValue={studio.profile?.bio} maxLength={2000} rows={3}/></label>
     <button disabled={busy}>Enviar perfil a revisión</button>
    </form>
   </section>:<section className="state">

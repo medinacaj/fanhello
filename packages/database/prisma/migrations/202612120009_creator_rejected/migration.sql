@@ -1,0 +1,1 @@
+ALTER TYPE creator_status ADD VALUE 'REJECTED';

@@ -29,8 +29,10 @@ las sesiones existentes. Ambos rechazan orígenes ajenos y limitan los intentos.
 `GET /api/auth/studio` devuelve perfil y publicaciones propios.
 `POST /api/auth/studio/profile` solicita un perfil; `POST /api/auth/studio/posts`
 guarda un borrador público de texto; `POST /api/auth/studio/posts/:id/publish` lo
-publica si la cuenta es titular y el perfil está activo. La revisión no se
-expone en HTTP. La CLI de operación exige cuenta revisora verificada y rol autorizado.
+publica si la cuenta es titular y el perfil está activo. Un perfil rechazado puede corregirse y volver a enviar su solicitud sin hacerse visible.
+
+## Revisión de creadores
+`GET /api/auth/moderation/creators` muestra hasta 50 perfiles pendientes sin correos ni datos de cuenta. `POST /api/auth/moderation/creators/:id/review` recibe `decision` (`ACTIVE` o `REJECTED`), `reason` (obligatorio para rechazar) y la `version` de la solicitud obtenida de la cola. Ambas rutas requieren una sesión verificada y rol de moderación, administración o superadministración. El servidor impide la autorrevisión y responde 409 ante una solicitud modificada o ya resuelta. Cada revisión exitosa escribe una entrada en la bitácora. La interfaz es `/moderacion`; también se conserva la CLI para operaciones de personal.
 
 ## Sandbox PPV
 Disponible solamente en development/test con activación explícita.

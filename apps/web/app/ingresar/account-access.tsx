@@ -2,15 +2,16 @@
 import {useEffect,useState,type FormEvent} from 'react';
 
 type View='login'|'register'|'forgot';
+type AccountSession={email:string;canModerate?:boolean};
 export function AccountAccess({sandbox,paypalSandbox=false,initialView='login'}:{sandbox:boolean;paypalSandbox?:boolean;initialView?:View}) {
  const [feedback,setFeedback]=useState('');
  const [email,setEmail]=useState('');
  const [view,setView]=useState<View>(initialView);
  const [busy,setBusy]=useState(false);
- const [session,setSession]=useState<string|null>(null);
+ const [session,setSession]=useState<AccountSession|null>(null);
  useEffect(()=>{
   let live=true;
-  fetch('/api/auth/session',{cache:'no-store'}).then(async r=>r.ok?(await r.json()).email:null)
+  fetch('/api/auth/session',{cache:'no-store'}).then(async r=>r.ok?(await r.json()) as AccountSession:null)
    .then(email=>{if(live)setSession(email);}).catch(()=>{});
   return ()=>{live=false;};
  },[]);
@@ -26,7 +27,7 @@ export function AccountAccess({sandbox,paypalSandbox=false,initialView='login'}:
    if(view==='forgot' && response.status===202){setFeedback('Si hay una cuenta verificada con ese correo, recibirás un enlace de recuperación.');return;}
    if(view==='login' && response.ok){
     const result=await fetch('/api/auth/session',{cache:'no-store'});
-    if(result.ok){setSession((await result.json()).email);return;}
+    if(result.ok){setSession(await result.json() as AccountSession);return;}
    }
    setFeedback(view==='login'?'No pudimos iniciar sesión con esos datos. Verifica tu correo si aún no lo hiciste.':'No pudimos procesar el registro.');
   }catch{setFeedback('No hay conexión. Inténtalo de nuevo.');}finally{setBusy(false);}
@@ -40,7 +41,7 @@ export function AccountAccess({sandbox,paypalSandbox=false,initialView='login'}:
   }catch{setFeedback('No hay conexión. Inténtalo de nuevo.');}finally{setBusy(false);}
  }
  return <section className="account state" aria-label="Acceso a la cuenta">
-  {session?<><p>Sesión activa: <strong>{session}</strong></p><p><a href="/creador">Abrir estudio de creación</a></p>{paypalSandbox&&<p><a href="/membresia">Membresía mensual</a></p>}{sandbox&&<p><a href="/sandbox">Compras de prueba</a></p>}<button disabled={busy} onClick={logout}>Cerrar sesión</button></>:
+  {session?<><p>Sesión activa: <strong>{session.email}</strong></p>{session.canModerate&&<p><a href="/moderacion">Revisar solicitudes de creadores</a></p>}<p><a href="/creador">Abrir estudio de creación</a></p>{paypalSandbox&&<p><a href="/membresia">Membresía mensual</a></p>}{sandbox&&<p><a href="/sandbox">Compras de prueba</a></p>}<button disabled={busy} onClick={logout}>Cerrar sesión</button></>:
    <form onSubmit={submit}>
     <h2>{view==='login'?'Iniciar sesión':view==='forgot'?'Recuperar contraseña':'Crear cuenta'}</h2>
     <label>Correo electrónico<input required type="email" name="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} maxLength={254}/></label>

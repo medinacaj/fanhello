@@ -4,7 +4,6 @@ from email.parser import BytesParser
 from pathlib import Path
 import os
 import re
-import subprocess
 from playwright.sync_api import sync_playwright
 
 origin = "http://127.0.0.1:3300"
@@ -70,9 +69,30 @@ with sync_playwright() as engine:
     unauthorised = page.request.post(origin+"/api/auth/studio/posts",headers={"Origin":origin},
         data={"title":"No debe guardarse","body":"bloqueado"})
     assert unauthorised.status == 403
-    profile=page.request.get(origin+"/api/auth/studio").json()["profile"]
-    subprocess.run(["node","apps/api/src/studio-review.ts","e2e-moderator@example.test",profile["id"],"ACTIVE"],
-        check=True, text=True, capture_output=True, env={**os.environ,"DATABASE_URL":os.environ["CREATORHUB_TEST_DATABASE_URL"]})
+    assert page.request.get(origin+"/api/auth/moderation/creators").status == 403
+    staff=browser.new_page(viewport={"width":1280,"height":900})
+    assert staff.goto(origin+"/ingresar").ok
+    staff.get_by_label("Correo electrónico").fill("e2e-moderator@example.test")
+    staff.get_by_label("Contraseña").fill(os.environ["CREATORHUB_E2E_STAFF_PASSWORD"])
+    staff.get_by_role("button",name="Entrar").click()
+    staff.get_by_role("link",name="Revisar solicitudes de creadores").click()
+    candidate=staff.get_by_role("article").filter(has_text="@studio_e2e")
+    candidate.get_by_label("Decisión").select_option("REJECTED")
+    candidate.get_by_label("Motivo").fill("Agrega una descripción más clara.")
+    candidate.get_by_role("button",name="Guardar decisión").click()
+    staff.get_by_text("Solicitud rechazada.",exact=False).wait_for()
+    page.reload()
+    page.get_by_text("Agrega una descripción más clara.",exact=False).wait_for()
+    assert page.get_by_label("Nombre público").input_value() == "Estudio ficticio de pruebas"
+    page.get_by_label("Biografía").fill("Una descripción corregida para la revisión.")
+    page.get_by_role("button",name="Enviar perfil a revisión").click()
+    page.get_by_text("Perfil pendiente de revisión.").wait_for()
+    staff.reload()
+    candidate.get_by_text("Una descripción corregida para la revisión.").wait_for()
+    candidate.get_by_label("Decisión").select_option("ACTIVE")
+    candidate.get_by_role("button",name="Guardar decisión").click()
+    staff.get_by_text("Perfil aprobado.",exact=True).wait_for()
+    staff.close()
     page.reload()
     page.get_by_text("Perfil aprobado para publicar.").wait_for()
     page.get_by_label("Título",exact=True).fill("Publicación de estudio E2E")

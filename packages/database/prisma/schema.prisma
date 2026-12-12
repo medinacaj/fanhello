@@ -9,6 +9,7 @@ enum CreatorStatus {
   DRAFT
   ACTIVE
   SUSPENDED
+  REJECTED
   @@map("creator_status")
 }
 enum PostStatus {
@@ -52,6 +53,7 @@ model CreatorProfile {
   status      CreatorStatus @default(DRAFT)
   createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz
   posts       Post[]
+  reviewVersion String @default(dbgenerated("gen_random_uuid()")) @map("review_version") @db.Uuid
   reviewLog CreatorReviewLog[]
   @@map("creator_profiles")
 }
@@ -140,6 +142,7 @@ model CreatorReviewLog {
   reviewedAt DateTime @default(now()) @map("reviewed_at") @db.Timestamptz
   @@index([creatorId, reviewedAt], map:"creator_review_log_creator_time")
   @@map("creator_review_log")
+  reason String?
 }
 
 enum PaymentCurrency {

@@ -57,7 +57,7 @@ export async function addAuthRoutes(app:FastifyInstance,{account,origin,termsVer
  app.get('/session',async(request,reply)=>{
   const user=await account.who(credential(request));
   if(!user) return reply.code(401).send({error:'authentication_required'});
-  return user;
+  return {...user,canModerate:studio?await studio.canReview(user.id):false};
  });
  app.post('/logout',async(request,reply)=>{
   await account.logout(credential(request));
@@ -79,6 +79,28 @@ export async function addAuthRoutes(app:FastifyInstance,{account,origin,termsVer
   });
  }
  if(studio){
+  app.get('/moderation/creators',sensitive,async(request,reply)=>{
+   const actor=await account.who(credential(request));
+   if(!actor)return reply.code(401).send({error:'authentication_required'});
+   const items=await studio.pendingReviews(actor.id);
+   if(!items)return reply.code(403).send({error:'staff_required'});
+   return {items};
+  });
+  app.post<{Params:{id:string};Body:{decision:'ACTIVE'|'REJECTED';reason:string;version:string}}>('/moderation/creators/:id/review',
+   {...sensitive,schema:{
+    params:{type:'object',required:['id'],properties:{id:{type:'string',pattern:'^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$'}}},
+    body:body({decision:{type:'string',enum:['ACTIVE','REJECTED']},reason:{type:'string',maxLength:500},version:{type:'string',pattern:'^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$'}})
+   }},async(request,reply)=>{
+   const actor=await account.who(credential(request));
+   if(!actor)return reply.code(401).send({error:'authentication_required'});
+   if(!await studio.canReview(actor.id))return reply.code(403).send({error:'staff_required'});
+   const {decision,version}=request.body;
+   const reason=request.body.reason.trim();
+   if(decision==='REJECTED'&&!reason)return reply.code(400).send({error:'review_reason_required'});
+   if(!await studio.review(actor.id,request.params.id,decision,{expected:'DRAFT',reason,version}))
+    return reply.code(409).send({error:'review_not_pending'});
+   return reply.code(204).send();
+  });
   app.get('/studio',async(request,reply)=>{
    const user=await account.who(credential(request));
    if(!user)return reply.code(401).send({error:'authentication_required'});
