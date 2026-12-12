@@ -8,6 +8,9 @@ import type {AuthRoutes} from './auth-routes.ts';
 
 export async function configuredAuth(sql:Sql,env:NodeJS.ProcessEnv):Promise<AuthRoutes|undefined> {
  if(env.AUTH_ENABLE!=='true') return undefined;
+ if(env.CREATORHUB_PUBLIC_PREVIEW==='true') throw new Error('Real accounts are disabled in the public preview');
+ const [deployment]=await sql<{preview:boolean}[]>`SELECT to_regclass('creatorhub_preview_meta.marker') IS NOT NULL AS preview`;
+ if(!deployment||deployment.preview) throw new Error('Real accounts require a database separate from the preview');
  const {AUTH_ORIGIN,AUTH_TERMS_VERSION,AUTH_TERMS_URL,AUTH_SMTP_URL,AUTH_MAIL_FROM}=env;
  if(!AUTH_ORIGIN||!AUTH_TERMS_VERSION||!AUTH_TERMS_URL||!AUTH_SMTP_URL||!AUTH_MAIL_FROM) throw new Error('Authentication configuration is incomplete');
  const origin=new URL(AUTH_ORIGIN);

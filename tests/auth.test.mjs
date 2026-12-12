@@ -27,3 +27,16 @@ test('session proof is opaque, random, time-limited and reproducibly hashed',()=
  assert.equal(p.expiresAt.getTime()-now.getTime(),7*24*60*60*1000);
  assert.equal(sessionTokenDigest('not-a-token'),null);
 });
+
+test('the public demo and its database cannot be opened to real registrations', async () => {
+ const {configuredAuth}=await import('../apps/api/src/configured-auth.ts');
+ const env={AUTH_ENABLE:'true',NODE_ENV:'production',AUTH_ORIGIN:'https://example.test',
+  AUTH_TERMS_VERSION:'1',AUTH_TERMS_URL:'https://example.test/terminos',
+  AUTH_SMTP_URL:'smtps://user:fixture@smtp.example.test',AUTH_MAIL_FROM:'prueba@example.test'};
+ const unexpectedSql=async()=>assert.fail('The demo flag must reject before opening the database');
+ await assert.rejects(configuredAuth(unexpectedSql,{...env,CREATORHUB_PUBLIC_PREVIEW:'true'}),/preview/i);
+ let checked=false;
+ const demoSql=async()=>{checked=true;return [{preview:true}];};
+ await assert.rejects(configuredAuth(demoSql,env),/preview/i);
+ assert.equal(checked,true);
+});

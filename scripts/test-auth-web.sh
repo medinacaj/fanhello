@@ -21,7 +21,7 @@ DATABASE_URL="$CREATORHUB_TEST_DATABASE_URL" PORT=3001 NODE_ENV=development AUTH
  AUTH_ORIGIN=http://127.0.0.1:3300 AUTH_TERMS_VERSION=fixture-v1 AUTH_TERMS_URL=https://example.test/terms \
  AUTH_SMTP_URL=smtp://127.0.0.1:3325 AUTH_MAIL_FROM=creatorhub@example.test \
  node apps/api/src/server.ts >"$logs/api.log" 2>&1 & api=$!
-(cd apps/web; INTERNAL_API_ORIGIN=http://127.0.0.1:3001 exec ./node_modules/.bin/next start --hostname 127.0.0.1 --port 3300) >"$logs/web.log" 2>&1 & web=$!
+(cd apps/web; CREATORHUB_SHOW_ACCOUNTS=true INTERNAL_API_ORIGIN=http://127.0.0.1:3001 exec ./node_modules/.bin/next start --hostname 127.0.0.1 --port 3300) >"$logs/web.log" 2>&1 & web=$!
 waited=0
 until curl -fsS http://127.0.0.1:3001/api/auth/config >/dev/null 2>&1 && curl -fsS http://127.0.0.1:3300/ingresar >/dev/null 2>&1; do
   waited=$((waited+1))

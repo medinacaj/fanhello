@@ -1,10 +1,11 @@
 'use client';
 import {useEffect,useState,type FormEvent} from 'react';
 
-export function AccountAccess({sandbox}:{sandbox:boolean}) {
+type View='login'|'register'|'forgot';
+export function AccountAccess({sandbox,initialView='login'}:{sandbox:boolean;initialView?:View}) {
  const [feedback,setFeedback]=useState('');
  const [email,setEmail]=useState('');
- const [view,setView]=useState<'login'|'register'|'forgot'>('login');
+ const [view,setView]=useState<View>(initialView);
  const [busy,setBusy]=useState(false);
  const [session,setSession]=useState<string|null>(null);
  useEffect(()=>{

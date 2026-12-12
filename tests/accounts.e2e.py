@@ -14,8 +14,12 @@ password = "A fictional passphrase longer than twelve."
 with sync_playwright() as engine:
     browser = engine.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"), args=["--no-sandbox"])
     page = browser.new_page(viewport={"width":390,"height":844},color_scheme="dark")
-    assert page.goto(origin+"/ingresar").ok
-    page.get_by_role("button",name="Crear cuenta").click()
+    assert page.goto(origin).ok
+    page.get_by_role("navigation",name="Principal").get_by_role("link",name="Soy creador").click()
+    page.get_by_role("heading",name="Solicita un perfil de creador").wait_for()
+    page.get_by_role("link",name="Crear una cuenta",exact=True).click()
+    assert page.url.endswith("/registro")
+    page.get_by_role("heading",name="Crea tu cuenta",exact=True).wait_for()
     page.get_by_label("Correo electrónico").fill(address)
     page.get_by_role("button",name="Enviar enlace de verificación").click()
     page.get_by_text("Si el correo puede registrarse").wait_for()

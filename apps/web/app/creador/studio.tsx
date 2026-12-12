@@ -38,7 +38,11 @@ export function Studio({sandbox}:{sandbox:boolean}){
   if(await mutate(path,Object.fromEntries(new FormData(form))))form.reset();
  }
  if(state==='loading')return <p role="status">Cargando el estudio…</p>;
- if(state==='login')return <p>Para abrir el estudio, <a href="/ingresar">inicia sesión</a>.</p>;
+ if(state==='login')return <section className="state account">
+   <h2>Solicita un perfil de creador</h2>
+   <ol><li>Crea tu cuenta y confirma tu correo.</li><li>Completa tu perfil de creador.</li><li>Espera la revisión antes de publicar.</li></ol>
+   <p><a href="/registro">Crear una cuenta</a> o <a href="/ingresar">iniciar sesión</a> si ya tienes una.</p>
+ </section>;
  if(state==='error'||!studio)return <p role="status">No pudimos cargar el estudio. <button onClick={refresh}>Reintentar</button></p>;
  return <>
   {!studio.profile?<section className="state account">
