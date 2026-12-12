@@ -1,0 +1,1 @@
+{"name":"@creatorhub/payments","version":"0.1.0","type":"module","private":true,"exports":{"./sandbox":"./src/sandbox.ts"},"scripts":{"lint":"eslint src","typecheck":"tsc --noEmit --strict --module nodenext --target es2024 --types node src/sandbox.ts"},"dependencies":{"@creatorhub/shared":"workspace:*"}}

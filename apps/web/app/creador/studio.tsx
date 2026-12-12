@@ -1,9 +1,9 @@
 'use client';
 import {useCallback,useEffect,useState,type FormEvent} from 'react';
 type Profile={id:string;handle:string;displayName:string;bio:string;status:'DRAFT'|'ACTIVE'|'SUSPENDED'};
-type Post={id:string;title:string;body:string;status:'DRAFT'|'PUBLISHED'};
+type Post={id:string;title:string;body:string;status:'DRAFT'|'PUBLISHED';audience:'PUBLIC'|'PAID'};
 type View={profile:Profile|null;posts:Post[]};
-export function Studio(){
+export function Studio({sandbox}:{sandbox:boolean}){
  const [studio,setStudio]=useState<View|null>(null);
  const [state,setState]=useState<'loading'|'login'|'error'|'ready'>('loading');
  const [busy,setBusy]=useState(false);
@@ -27,7 +27,7 @@ export function Studio(){
      r.status===429?'Espera un minuto antes de reintentar.':'No se guardó el cambio. Revisa los datos o el estado de tu perfil.');
     return false;
    }
-   await refresh();setAlert(path.endsWith('/publish')?'Publicación visible en el feed.':'Cambio guardado.');
+   await refresh();setAlert(path.endsWith('/publish')?'Publicación guardada.':'Cambio guardado.');
    return true;
   }catch{setAlert('No hay conexión. Inténtalo otra vez.');return false;}
   finally{setBusy(false);}
@@ -61,10 +61,21 @@ export function Studio(){
     <button disabled={busy}>Guardar borrador</button>
    </form>
   </section>}
+  {sandbox&&studio.profile?.status==='ACTIVE'&&<section className="state account">
+   <h2>Nuevo borrador PPV de prueba</h2>
+   <p>Solo visible en el sandbox al publicar. No hay cobros reales.</p>
+   <form onSubmit={e=>submit(e,'paid-posts')}>
+    <label>Título de prueba<input name="title" maxLength={180} required/></label>
+    <label>Texto de prueba<textarea name="body" maxLength={24000} rows={4} required/></label>
+    <label>Moneda<select name="currency"><option value="CLP">CLP</option><option value="USD">USD</option></select></label>
+    <label>Precio de prueba en unidad mínima (peso CLP o centavo USD)<input name="amount" inputMode="numeric" pattern="[1-9][0-9]{0,9}" required/></label>
+    <button disabled={busy}>Guardar borrador de prueba</button>
+   </form>
+  </section>}
   <p role="status">{alert}</p>
   {studio.posts.length>0&&<section className="account">
    <h2>Tus publicaciones</h2>
-   {studio.posts.map(p=><article key={p.id}><h3>{p.title}</h3><p>{p.body}</p>
+   {studio.posts.map(p=><article key={p.id}><h3>{p.title}</h3>{p.audience==='PAID'&&<p>PPV de prueba</p>}<p>{p.body}</p>
     {p.status==='PUBLISHED'?<p>Publicado</p>:studio.profile?.status==='ACTIVE'?
      <button disabled={busy} onClick={()=>mutate('posts/'+p.id+'/publish')}>Publicar «{p.title}»</button>:<p>Borrador</p>}
    </article>)}

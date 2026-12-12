@@ -37,6 +37,7 @@ model User {
   passwordReset PasswordReset?
   roles UserRole[]
   reviews CreatorReviewLog[]
+  purchases Purchase[]
   creator      CreatorProfile?
   @@map("users")
 }
@@ -63,6 +64,8 @@ model Post {
   status      PostStatus     @default(DRAFT)
   createdAt   DateTime       @default(now()) @map("created_at") @db.Timestamptz
   publishedAt DateTime?      @map("published_at") @db.Timestamptz
+  price PostPrice?
+  purchases Purchase[]
   @@index([creatorId],map:"posts_creator_id")
   @@map("posts")
 }
@@ -136,4 +139,60 @@ model CreatorReviewLog {
   reviewedAt DateTime @default(now()) @map("reviewed_at") @db.Timestamptz
   @@index([creatorId, reviewedAt], map:"creator_review_log_creator_time")
   @@map("creator_review_log")
+}
+
+enum PaymentCurrency {
+  CLP
+  USD
+  @@map("payment_currency")
+}
+
+enum LedgerAccountCode {
+  CLEARING
+  CREATOR_PAYABLE
+  PLATFORM_REVENUE
+  @@map("ledger_account_code")
+}
+
+model PostPrice {
+  postId String @id @map("post_id") @db.Uuid
+  post Post @relation(fields:[postId], references:[id], onDelete:Cascade)
+  currency PaymentCurrency
+  amountMinor BigInt @map("amount_minor")
+  @@map("post_prices")
+}
+
+model Purchase {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  buyerId String? @map("buyer_id") @db.Uuid
+  buyer User? @relation(fields:[buyerId], references:[id], onDelete:SetNull)
+  postId String? @map("post_id") @db.Uuid
+  post Post? @relation(fields:[postId], references:[id], onDelete:SetNull)
+  currency PaymentCurrency
+  amountMinor BigInt @map("amount_minor")
+  provider String
+  providerReference String @unique @map("provider_reference")
+  capturedAt DateTime @default(now()) @map("captured_at") @db.Timestamptz
+  entry LedgerEntry?
+  @@unique([buyerId,postId])
+  @@index([postId],map:"purchases_post_idx")
+  @@map("purchases")
+}
+
+model LedgerEntry {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  purchaseId String @unique @map("purchase_id") @db.Uuid
+  purchase Purchase @relation(fields:[purchaseId], references:[id], onDelete:Restrict)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  lines LedgerLine[]
+  @@map("ledger_entries")
+}
+
+model LedgerLine {
+  entryId String @map("entry_id") @db.Uuid
+  entry LedgerEntry @relation(fields:[entryId], references:[id], onDelete:Restrict)
+  account LedgerAccountCode
+  amountMinor BigInt @map("amount_minor")
+  @@id([entryId,account])
+  @@map("ledger_lines")
 }

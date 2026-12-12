@@ -1,5 +1,7 @@
 import nodemailer from 'nodemailer';
 import type {Sql} from 'postgres';
+import {createPaymentProvider} from '@creatorhub/payments/sandbox';
+import {connectCommerce} from './commerce.ts';
 import {connectStudio} from './studio.ts';
 import {connectAccounts} from './accounts.ts';
 import type {AuthRoutes} from './auth-routes.ts';
@@ -37,5 +39,7 @@ export async function configuredAuth(sql:Sql,env:NodeJS.ProcessEnv):Promise<Auth
     text:`Abre este enlace para elegir una contraseña nueva. Caduca en 15 minutos. Si no solicitaste el cambio, ignora este mensaje.\n\n${link.toString()}`});
   }
  });
- return {account,origin:origin.origin,termsVersion:AUTH_TERMS_VERSION,termsUrl:terms.href,studio:connectStudio(sql)};
+ const provider=createPaymentProvider(env.NODE_ENV,env.DEVELOPMENT_PAYMENT_MODE);
+ const commerce=provider?connectCommerce(sql,provider,Number(env.SANDBOX_COMMISSION_BPS ?? 1250)):undefined;
+ return {account,origin:origin.origin,termsVersion:AUTH_TERMS_VERSION,termsUrl:terms.href,studio:connectStudio(sql),commerce};
 }

@@ -45,3 +45,12 @@ El flujo requiere verificar el correo antes de elegir contraseña y registrar la
 de los términos. La URL de verificación lleva un fragmento para no enviar el token
 en la navegación GET. Introduce credenciales SMTP reales exclusivamente mediante
 secretos del alojamiento. Se requiere HTTPS y SMTP autenticado fuera de desarrollo.
+
+## Compra de contenido de prueba
+Con el perfil de correo de pruebas y cuentas habilitadas, añade
+`DEVELOPMENT_PAYMENT_MODE=sandbox` en un entorno de desarrollo. Un creador
+activo puede crear un borrador PPV de texto y publicarlo en el catálogo
+`/sandbox`; un segundo usuario ficticio puede probar el desbloqueo. El precio
+lo fija el creador en CLP o USD; el servidor lee el valor persistente, no un
+precio del navegador. No hay tarjetas ni dinero real. Un entorno de producción
+no registra estas rutas aunque se intente seleccionar sandbox.

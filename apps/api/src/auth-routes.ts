@@ -1,14 +1,15 @@
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import rateLimit from '@fastify/rate-limit';
-import type {connectStudio,ProfileInput,DraftInput} from './studio.ts';
+import type {connectCommerce} from './commerce.ts';
+import type {connectStudio,ProfileInput,DraftInput,SandboxPrice} from './studio.ts';
 import type {connectAccounts} from './accounts.ts';
 
-export type AuthRoutes={account:Awaited<ReturnType<typeof connectAccounts>>;origin:string;termsVersion:string;termsUrl?:string;studio?:ReturnType<typeof connectStudio>};
+export type AuthRoutes={account:Awaited<ReturnType<typeof connectAccounts>>;origin:string;termsVersion:string;termsUrl?:string;studio?:ReturnType<typeof connectStudio>;commerce?:ReturnType<typeof connectCommerce>};
 const WEEK_SECONDS=604800;
 const emailField={type:'string',minLength:3,maxLength:254,pattern:'^[A-Za-z0-9][A-Za-z0-9._+%-]{0,63}@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$'};
 const passwordField={type:'string',minLength:12,maxLength:512};
 function body(properties:Record<string,unknown>) {return {type:'object',additionalProperties:false,required:Object.keys(properties),properties};}
-export async function addAuthRoutes(app:FastifyInstance,{account,origin,termsVersion,termsUrl,studio}:AuthRoutes) {
+export async function addAuthRoutes(app:FastifyInstance,{account,origin,termsVersion,termsUrl,studio,commerce}:AuthRoutes) {
  const parsed=new URL(origin);
  const https=parsed.protocol==='https:';
  if(parsed.origin!==origin || (!https && !(parsed.protocol==='http:' && ['localhost','127.0.0.1','[::1]'].includes(parsed.hostname)))) throw new Error('Invalid authentication origin');
@@ -25,7 +26,7 @@ export async function addAuthRoutes(app:FastifyInstance,{account,origin,termsVer
   if(request.method==='POST' && request.headers.origin!==origin) return reply.code(403).send({error:'origin_not_allowed'});
  });
  const sensitive={config:{rateLimit:{max:8,timeWindow:'1 minute'}}};
- app.get('/config',async()=>({termsVersion,termsUrl:termsUrl ?? null}));
+ app.get('/config',async()=>({termsVersion,termsUrl:termsUrl ?? null,sandbox:Boolean(commerce)}));
  app.post<{Body:{email:string}}>('/register',{...sensitive,schema:{body:body({email:emailField})}},async(request,reply)=>{
   await account.register(request.body.email.toLowerCase());
   return reply.code(202).send({status:'accepted'});
@@ -65,7 +66,7 @@ export async function addAuthRoutes(app:FastifyInstance,{account,origin,termsVer
   app.get('/studio',async(request,reply)=>{
    const user=await account.who(credential(request));
    if(!user)return reply.code(401).send({error:'authentication_required'});
-   return {profile:await studio.mine(user.id),posts:await studio.posts(user.id)};
+   return {profile:await studio.mine(user.id),posts:await studio.posts(user.id,Boolean(commerce))};
   });
   app.post<{Body:ProfileInput}>('/studio/profile',{...sensitive,schema:{body:body({
    handle:{type:'string',pattern:'^[a-z0-9_]{3,32}$'},
@@ -93,8 +94,42 @@ export async function addAuthRoutes(app:FastifyInstance,{account,origin,termsVer
   app.post<{Params:{id:string}}>('/studio/posts/:id/publish',sensitive,async(request,reply)=>{
    const user=await account.who(credential(request));
    if(!user)return reply.code(401).send({error:'authentication_required'});
-   if(!await studio.publish(user.id,request.params.id))return reply.code(404).send({error:'draft_not_found'});
+   if(!await studio.publish(user.id,request.params.id,Boolean(commerce)))return reply.code(404).send({error:'draft_not_found'});
    return reply.code(204).send();
+  });
+ }
+
+ if(commerce){
+  if(studio) app.post<{Body:DraftInput&SandboxPrice}>('/studio/paid-posts',{...sensitive,schema:{body:body({
+   title:{type:'string',minLength:1,maxLength:180},body:{type:'string',minLength:1,maxLength:24000},
+   currency:{type:'string',enum:['CLP','USD']},amount:{type:'string',pattern:'^[1-9][0-9]{0,9}$'}
+  })}},async(request,reply)=>{
+   const user=await account.who(credential(request));
+   if(!user)return reply.code(401).send({error:'authentication_required'});
+   const {currency,amount}=request.body;
+   const input={title:request.body.title.trim(),body:request.body.body.trim()};
+   if(!input.title||!input.body||BigInt(amount)>1_000_000_000n)return reply.code(400).send({error:'invalid_post'});
+   const post=await studio.draft(user.id,input,{currency,amount});
+   if(!post)return reply.code(403).send({error:'creator_not_active'});
+   return reply.code(201).send(post);
+  });
+  app.get('/sandbox/posts',async(request,reply)=>{
+   if(!await account.who(credential(request)))return reply.code(401).send({error:'authentication_required'});
+   return {mode:'SANDBOX',posts:await commerce.catalog()};
+  });
+  app.post<{Params:{id:string}}>('/sandbox/posts/:id/buy',sensitive,async(request,reply)=>{
+   const user=await account.who(credential(request));
+   if(!user)return reply.code(401).send({error:'authentication_required'});
+   const purchased=await commerce.buy(user.id,request.params.id);
+   if(!purchased)return reply.code(404).send({error:'sandbox_post_unavailable'});
+   return purchased;
+  });
+  app.get<{Params:{id:string}}>('/sandbox/posts/:id/content',async(request,reply)=>{
+   const user=await account.who(credential(request));
+   if(!user)return reply.code(401).send({error:'authentication_required'});
+   const content=await commerce.unlocked(user.id,request.params.id);
+   if(!content)return reply.code(404).send({error:'content_unavailable'});
+   return content;
   });
  }
 

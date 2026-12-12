@@ -29,3 +29,11 @@ las sesiones existentes. Ambos rechazan orígenes ajenos y limitan los intentos.
 guarda un borrador público de texto; `POST /api/auth/studio/posts/:id/publish` lo
 publica si la cuenta es titular y el perfil está activo. La revisión no se
 expone en HTTP. La CLI de operación exige cuenta revisora verificada y rol autorizado.
+
+## Sandbox PPV
+Disponible solamente en development/test con activación explícita.
+`POST /api/auth/studio/paid-posts` guarda un borrador PPV con moneda e importe
+en unidades mínimas. Tras publicarlo, `GET /api/auth/sandbox/posts` lista precio
+y título sin cuerpo. `POST /api/auth/sandbox/posts/:id/buy` usa el precio del
+servidor, y los reintentos devuelven la misma compra. `GET /api/auth/sandbox/posts/:id/content`
+solo responde con el texto si la cuenta activa compró esa publicación.

@@ -9,14 +9,14 @@ Corte: 2026-12-12 UTC. **En construcción. No es una release ni un despliegue co
 | Visibilidad pública | Selección en SQL antes de limitar; política por objeto separada | Casos público, premium, programado, borrador, suspensión; unidad e integración | Feed público probado; acceso premium aún no expuesto |
 | Cuentas y sesiones | Primitivas scrypt y tokens opacos, tabla sessions y repositorio de sesiones | tests/auth.test.mjs y tests/sessions.integration.mjs en PostgreSQL | Registro, verificación, recuperación SMTP, login/logout y persistencia probados localmente; historial de dispositivos y 2FA pendientes |
 | Creadores, social y moderación | Estudio: solicitud, revisión por operador con rol, bitácora, borrador y publicación pública de texto | Integración y Chromium de extremo a extremo | Probado localmente; KYC, edición, multimedia y panel administrativo pendientes |
-| Pagos y contabilidad | Guardrail que no permite sandbox en producción | Tests del guardrail | No hay compra sandbox ni contabilidad; pagos y cobros reales deshabilitados |
+| Pagos y contabilidad | PPV de texto, precio de servidor, proveedor sandbox, compra idempotente y asientos balanceados | Chromium y PostgreSQL: compra, bloqueo previo, recarga y asentamiento exacto | Sandbox comprobado; no cobros ni retiros reales, suscripciones/reembolsos pendientes |
 | Multimedia, chat, directos, notificaciones, analítica y PWA | No expuestos | Sin pruebas ejecutadas | Pendiente |
 | Despliegue | Compose local con web, API, migrador, PostgreSQL y Caddy | Sin motor Docker en la sesión de verificación | Configurado, no verificado de extremo a extremo |
 | Publicación y CI | Repositorio público fan-directo identificado. Workflow manual para no consumir minutos sin ejecutar la acción | Primer corte publicado en main (e1cf0d2); ninguna corrida de Actions confirmada | Código público en desarrollo; sin v1.0.0 ni URL de aplicación |
 
 ## Bloqueos y continuación
 - Vercel requiere autorización del propietario. El despliegue de prueba también requiere una base separada, sin datos personales, y verificar disponibilidad de la API. No se contrata alojamiento ni se usa información de otro proyecto.
-- Siguiente trabajo: añadir capas de acceso premium y almacenamiento privado; después integrar el sandbox de monetización, comprobando permisos por objeto y contabilidad. Implementar luego perfil/creadores y publicación antes del sandbox.
+- Siguiente trabajo: añadir almacenamiento privado y transcodificación, con autorización por activo; ampliar sandbox a suscripciones y reembolsos sin alterar cobros reales. Implementar luego perfil/creadores y publicación antes del sandbox.
 - No se escriben datos en bases de producción. El seed E2E se limita a una base desechable cuyo nombre termina en `_test`; los valores son ficticios.
 
 ## Evidencia de esta entrega
@@ -35,3 +35,5 @@ Corte: 2026-12-12 UTC. **En construcción. No es una release ni un despliegue co
 - Recuperación: 5 migraciones aplicadas, 11 pruebas unitarias, 5 integraciones y prueba Chromium con SMTP local correctas. El cambio de contraseña consume el código y revoca todas las sesiones en una transacción. Un login con el hash anterior no puede crear una sesión después del cambio.
 
 - Estudio: seis migraciones, 11 pruebas unitarias y 6 de integración. Chromium móvil verificó solicitud, rechazo de publicación sin aprobación, revisión autorizada por CLI, borrador oculto y publicación visible en el feed. La aprobación para publicar no representa verificación de identidad o edad.
+
+- Sandbox PPV: 7 migraciones, 13 pruebas unitarias y 7 integraciones. Pruebas de concurrencia, inmutabilidad, rechazo de asiento descuadrado y acceso solo por compra. Chromium móvil verificó catálogo separado, publicación PPV propia, compra ficticia y desbloqueo después de recargar. Las rutas no se registran en producción.

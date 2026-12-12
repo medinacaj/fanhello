@@ -32,6 +32,9 @@ importers:
       '@creatorhub/auth':
         specifier: workspace:*
         version: link:../../packages/auth
+      '@creatorhub/payments':
+        specifier: workspace:*
+        version: link:../../packages/payments
       '@creatorhub/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -81,6 +84,12 @@ importers:
       prisma:
         specifier: 7.10.1
         version: 7.10.1(@types/node@24.10.1)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+
+  packages/payments:
+    dependencies:
+      '@creatorhub/shared':
+        specifier: workspace:*
+        version: link:../shared
 
   packages/shared: {}
 

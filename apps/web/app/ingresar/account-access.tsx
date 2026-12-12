@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useState,type FormEvent} from 'react';
 
-export function AccountAccess() {
+export function AccountAccess({sandbox}:{sandbox:boolean}) {
  const [feedback,setFeedback]=useState('');
  const [email,setEmail]=useState('');
  const [view,setView]=useState<'login'|'register'|'forgot'>('login');
@@ -39,7 +39,7 @@ export function AccountAccess() {
   }catch{setFeedback('No hay conexión. Inténtalo de nuevo.');}finally{setBusy(false);}
  }
  return <section className="account state" aria-label="Acceso a la cuenta">
-  {session?<><p>Sesión activa: <strong>{session}</strong></p><p><a href="/creador">Abrir estudio de creación</a></p><button disabled={busy} onClick={logout}>Cerrar sesión</button></>:
+  {session?<><p>Sesión activa: <strong>{session}</strong></p><p><a href="/creador">Abrir estudio de creación</a></p>{sandbox&&<p><a href="/sandbox">Compras de prueba</a></p>}<button disabled={busy} onClick={logout}>Cerrar sesión</button></>:
    <form onSubmit={submit}>
     <h2>{view==='login'?'Iniciar sesión':view==='forgot'?'Recuperar contraseña':'Crear cuenta'}</h2>
     <label>Correo electrónico<input required type="email" name="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} maxLength={254}/></label>
