@@ -18,3 +18,7 @@ verificación; `POST /api/auth/verify` consume el token y fija contraseña y té
 devuelve la cuenta propia; `POST /api/auth/logout` revoca la sesión actual.
 La autenticación y los límites son de una instancia; para varios nodos se requiere
 un limitador compartido y una política operativa de reintento de correo.
+
+`POST /api/auth/forgot` inicia la recuperación con una respuesta genérica;
+`POST /api/auth/reset` consume un enlace válido, cambia la contraseña y revoca
+las sesiones existentes. Ambos rechazan orígenes ajenos y limitan los intentos.

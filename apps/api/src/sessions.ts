@@ -5,14 +5,17 @@ type SessionProof = ReturnType<typeof createSessionProof>;
 type Session = {id:string;userId:string;expiresAt:Date};
 export function connectSessions(sql:Sql) {
  return {
-  async issue(userId:string,proof:SessionProof):Promise<boolean> {
+  async issue(userId:string,proof:SessionProof,expectedPasswordHash?:string):Promise<boolean> {
    const digest=sessionTokenDigest(proof.token);
    if(!digest || digest!==proof.digest || !Number.isFinite(proof.expiresAt.getTime())) return false;
-   const rows=await sql`INSERT INTO sessions (user_id,token_digest,expires_at)
-     SELECT id,${digest},${proof.expiresAt} FROM users
-     WHERE id=${userId} AND suspended_at IS NULL AND email_verified_at IS NOT NULL
-       AND ${proof.expiresAt}::timestamptz>now()
-       AND ${proof.expiresAt}::timestamptz<=now()+interval '7 days'
+   const expected=expectedPasswordHash ?? null;
+   const rows=await sql`WITH eligible AS (
+      SELECT id FROM users WHERE id=${userId} AND suspended_at IS NULL AND email_verified_at IS NOT NULL
+       AND (${expected}::text IS NULL OR password_hash=${expected}) FOR UPDATE
+    )
+    INSERT INTO sessions (user_id,token_digest,expires_at)
+     SELECT id,${digest},LEAST(${proof.expiresAt}::timestamptz,now()+interval '7 days') FROM eligible
+     WHERE ${proof.expiresAt}::timestamptz>now()
      ON CONFLICT(token_digest) DO NOTHING RETURNING id`;
    return rows.length===1;
   },

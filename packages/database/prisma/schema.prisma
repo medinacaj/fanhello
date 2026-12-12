@@ -34,6 +34,7 @@ model User {
   sessions     Session[]
   verification EmailVerification?
   termAcceptances TermsAcceptance[]
+  passwordReset PasswordReset?
   creator      CreatorProfile?
   @@map("users")
 }
@@ -93,4 +94,15 @@ model TermsAcceptance {
   acceptedAt DateTime @default(now()) @map("accepted_at") @db.Timestamptz
   @@id([userId,version])
   @@map("terms_acceptances")
+}
+
+model PasswordReset {
+  userId String @id @map("user_id") @db.Uuid
+  user User @relation(fields:[userId], references:[id], onDelete:Cascade)
+  digest String @unique
+  issuedAt DateTime @default(now()) @map("issued_at") @db.Timestamptz
+  expiresAt DateTime @map("expires_at") @db.Timestamptz
+  consumedAt DateTime? @map("consumed_at") @db.Timestamptz
+  @@index([expiresAt], map:"password_reset_expiration")
+  @@map("password_resets")
 }

@@ -38,5 +38,22 @@ with sync_playwright() as engine:
     page.get_by_role("button",name="Cerrar sesión").click()
     page.get_by_text("Sesión cerrada.").wait_for()
     assert page.request.get(origin+"/api/auth/session").status == 401
-    print("PASS Chromium móvil: registro → correo SMTP local → verificación → sesión y recarga → cierre")
+    mail.unlink()
+    page.get_by_role("button",name="Olvidé mi contraseña").click()
+    page.get_by_label("Correo electrónico").fill(address)
+    page.get_by_role("button",name="Enviar enlace de recuperación").click()
+    page.get_by_text("Si hay una cuenta verificada").wait_for()
+    reset_mail = BytesParser(policy=policy.default).parsebytes(mail.read_bytes())
+    reset = re.search(re.escape(origin) + r"/recuperar#[A-Za-z0-9_-]{43}", reset_mail.get_content()).group(0)
+    assert page.goto(reset).ok
+    page.get_by_label("Nueva contraseña").fill(password+" New")
+    page.get_by_role("button",name="Cambiar contraseña").click()
+    page.get_by_text("Contraseña cambiada.").wait_for()
+    assert "#" not in page.url
+    page.get_by_role("link",name="Inicia sesión").click()
+    page.get_by_label("Correo electrónico").fill(address)
+    page.get_by_label("Contraseña").fill(password+" New")
+    page.get_by_role("button",name="Entrar").click()
+    page.get_by_text("Sesión activa:").wait_for()
+    print("PASS Chromium móvil: registro, verificación, sesión, correo de recuperación y acceso con nueva contraseña")
     browser.close()

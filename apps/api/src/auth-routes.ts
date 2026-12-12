@@ -41,6 +41,16 @@ export async function addAuthRoutes(app:FastifyInstance,{account,origin,termsVer
   if(!proof) return reply.code(401).send({error:'invalid_credentials'});
   return reply.header('Set-Cookie',cookie(proof.token,WEEK_SECONDS)).code(204).send();
  });
+ app.post<{Body:{email:string}}>('/forgot',{...sensitive,schema:{body:body({email:emailField})}},async(request,reply)=>{
+  await account.forgot(request.body.email.toLowerCase());
+  return reply.code(202).send({status:'accepted'});
+ });
+ app.post<{Body:{token:string;password:string}}>('/reset',{...sensitive,schema:{body:body({
+  token:{type:'string',pattern:'^[A-Za-z0-9_-]{43}$'},password:passwordField
+ })}},async(request,reply)=>{
+  if(!await account.reset(request.body.token,request.body.password)) return reply.code(400).send({error:'invalid_reset'});
+  return reply.header('Set-Cookie',cookie('',0)).code(204).send();
+ });
  app.get('/session',async(request,reply)=>{
   const user=await account.who(credential(request));
   if(!user) return reply.code(401).send({error:'authentication_required'});

@@ -4,7 +4,7 @@ import {useEffect,useState,type FormEvent} from 'react';
 export function AccountAccess() {
  const [feedback,setFeedback]=useState('');
  const [email,setEmail]=useState('');
- const [view,setView]=useState<'login'|'register'>('login');
+ const [view,setView]=useState<'login'|'register'|'forgot'>('login');
  const [busy,setBusy]=useState(false);
  const [session,setSession]=useState<string|null>(null);
  useEffect(()=>{
@@ -22,6 +22,7 @@ export function AccountAccess() {
      body:JSON.stringify(view==='login'?{email,password:form.get('password')}:{email})});
    if(response.status===429){setFeedback('Espera un minuto antes de volver a intentarlo.');return;}
    if(view==='register' && response.status===202){setFeedback('Si el correo puede registrarse, recibirás un enlace de verificación.');return;}
+   if(view==='forgot' && response.status===202){setFeedback('Si hay una cuenta verificada con ese correo, recibirás un enlace de recuperación.');return;}
    if(view==='login' && response.ok){
     const result=await fetch('/api/auth/session',{cache:'no-store'});
     if(result.ok){setSession((await result.json()).email);return;}
@@ -40,10 +41,11 @@ export function AccountAccess() {
  return <section className="account state" aria-label="Acceso a la cuenta">
   {session?<><p>Sesión activa: <strong>{session}</strong></p><button disabled={busy} onClick={logout}>Cerrar sesión</button></>:
    <form onSubmit={submit}>
-    <h2>{view==='login'?'Iniciar sesión':'Crear cuenta'}</h2>
+    <h2>{view==='login'?'Iniciar sesión':view==='forgot'?'Recuperar contraseña':'Crear cuenta'}</h2>
     <label>Correo electrónico<input required type="email" name="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} maxLength={254}/></label>
     {view==='login'&&<label>Contraseña<input required name="password" type="password" minLength={12} autoComplete="current-password"/></label>}
-    <button disabled={busy}>{busy?'Procesando…':view==='login'?'Entrar':'Enviar enlace de verificación'}</button>
+    <button disabled={busy}>{busy?'Procesando…':view==='login'?'Entrar':view==='forgot'?'Enviar enlace de recuperación':'Enviar enlace de verificación'}</button>
+    {view==='login'&&<button disabled={busy} type="button" className="secondary" onClick={()=>{setFeedback('');setView('forgot');}}>Olvidé mi contraseña</button>}
     <button disabled={busy} className="secondary" type="button" onClick={()=>{setFeedback('');setView(view==='login'?'register':'login');}}>{view==='login'?'Crear cuenta':'Ya tengo cuenta'}</button>
    </form>}
   <p role="status">{feedback}</p>

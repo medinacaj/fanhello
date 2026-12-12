@@ -13,7 +13,7 @@ test('account flow verifies email before access, sets safe cookies, and revokes 
  const email=randomUUID()+'@example.test';
  const origin='https://creatorhub.example.test';
  const delivered=[];
- const account=await connectAccounts(sql,{send:async(to,token)=>delivered.push({to,token})});
+ const account=await connectAccounts(sql,{send:async(to,token)=>delivered.push({to,token}),sendReset:async()=>{}});
  const app=await createApp({ready:async()=>true,listPublicPosts:async()=>[]},false,{account,origin,termsVersion:'test-v1'});
  t.after(async()=>{await app.close();try{await sql`DELETE FROM users WHERE email=${email}`;}finally{await sql.end();}});
  const password='Long fictional trial passphrase 2026';

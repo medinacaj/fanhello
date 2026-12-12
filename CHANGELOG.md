@@ -5,3 +5,4 @@
 - Persistencia de sesiones y revocación por titular, sin exponer rutas de login todavía.
 - Tokens de verificación con caducidad y consumo atómico; no expuestos al público.
 - Registro con comprobación de correo, ingreso, cierre y aceptación versionada; deshabilitados por defecto.
+- Recuperación de contraseña con correo, token de un solo uso y revocación de sesiones.
