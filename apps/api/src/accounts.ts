@@ -1,0 +1,49 @@
+import {randomBytes} from 'node:crypto';
+import type {Sql} from 'postgres';
+import {createSessionProof,hashPassword,verifyPassword} from '@creatorhub/auth/credentials';
+import {connectSessions} from './sessions.ts';
+import {connectVerification} from './verification.ts';
+export type VerificationMail={send(email:string,token:string):Promise<unknown>};
+type LoginRecord={id:string;password_hash:string;permitted:boolean};
+export async function connectAccounts(sql:Sql,mail:VerificationMail) {
+ const sessions=connectSessions(sql);
+ const verification=connectVerification(sql);
+ const dummy=await hashPassword(randomBytes(24).toString('base64url'));
+ return {
+  async register(email:string):Promise<void> {
+   await sql`INSERT INTO users (email,password_hash) VALUES (${email},'!unverified')
+     ON CONFLICT (email) DO NOTHING`;
+   const [account]=await sql<{id:string}[]>`SELECT id::text FROM users WHERE email=${email}`;
+   if(account) {
+     const token=await verification.issue(account.id);
+     if(token) {
+      try { await mail.send(email,token); }
+      catch { /* Preserve an indistinguishable response; a later registration request may resend. */ }
+     }
+   }
+  },
+  async verify(token:string,password:string,termsVersion:string) {
+   try {return await verification.consume(token,await hashPassword(password),termsVersion);}
+   catch(error){if(error instanceof RangeError) return false; throw error;}
+  },
+  async login(email:string,password:string) {
+   const [account]=await sql<LoginRecord[]>`SELECT id::text,password_hash,
+     (email_verified_at IS NOT NULL AND suspended_at IS NULL) AS permitted FROM users WHERE email=${email}`;
+   const valid=await verifyPassword(password,account?.permitted?account.password_hash:dummy);
+   if(!account?.permitted || !valid) return null;
+   const proof=createSessionProof();
+   return await sessions.issue(account.id,proof)?proof:null;
+  },
+  async who(token:string) {
+   const session=await sessions.lookup(token);
+   if(!session) return null;
+   const [account]=await sql<{id:string;email:string}[]>`SELECT id::text,email FROM users WHERE id=${session.userId}
+    AND suspended_at IS NULL AND email_verified_at IS NOT NULL`;
+   return account ?? null;
+  },
+  async logout(token:string) {
+   const session=await sessions.lookup(token);
+   if(session) await sessions.revoke(session.userId,token);
+  }
+ };
+}

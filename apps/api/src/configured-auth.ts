@@ -1,0 +1,34 @@
+import nodemailer from 'nodemailer';
+import type {Sql} from 'postgres';
+import {connectAccounts} from './accounts.ts';
+import type {AuthRoutes} from './auth-routes.ts';
+
+export async function configuredAuth(sql:Sql,env:NodeJS.ProcessEnv):Promise<AuthRoutes|undefined> {
+ if(env.AUTH_ENABLE!=='true') return undefined;
+ const {AUTH_ORIGIN,AUTH_TERMS_VERSION,AUTH_TERMS_URL,AUTH_SMTP_URL,AUTH_MAIL_FROM}=env;
+ if(!AUTH_ORIGIN||!AUTH_TERMS_VERSION||!AUTH_TERMS_URL||!AUTH_SMTP_URL||!AUTH_MAIL_FROM) throw new Error('Authentication configuration is incomplete');
+ const origin=new URL(AUTH_ORIGIN);
+ const smtp=new URL(AUTH_SMTP_URL);
+ const terms=new URL(AUTH_TERMS_URL,origin);
+ const dev=env.NODE_ENV==='development';
+ if(origin.origin!==AUTH_ORIGIN || (!dev && origin.protocol!=='https:')) throw new Error('Authentication requires a public HTTPS origin');
+ if(terms.protocol!=='https:' && !(dev && terms.origin===origin.origin)) throw new Error('Invalid terms URL');
+ if(!['smtp:','smtps:'].includes(smtp.protocol) || !smtp.hostname) throw new Error('Invalid mail transport');
+ if(!dev && (!smtp.username||!smtp.password)) throw new Error('Authenticated SMTP is required outside development');
+ if(!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(AUTH_MAIL_FROM)) throw new Error('Invalid authentication mail sender');
+ const transport=nodemailer.createTransport({
+  host:smtp.hostname,port:smtp.port?Number(smtp.port):smtp.protocol==='smtps:'?465:587,
+  secure:smtp.protocol==='smtps:',requireTLS:!dev,
+  auth:smtp.username?{user:decodeURIComponent(smtp.username),pass:decodeURIComponent(smtp.password)}:undefined,
+  logger:false,debug:false,connectionTimeout:6000,greetingTimeout:6000,socketTimeout:10000
+ });
+ const account=await connectAccounts(sql,{
+  async send(to,token) {
+   const link=new URL('/verificar',origin);
+   link.hash=token;
+   await transport.sendMail({from:AUTH_MAIL_FROM,to,subject:'Verifica tu cuenta de CreatorHub',
+    text:`Abre este enlace para confirmar tu correo y elegir una contraseña. Caduca en 15 minutos. Si no solicitaste una cuenta, ignora este mensaje.\n\n${link.toString()}`});
+  }
+ });
+ return {account,origin:origin.origin,termsVersion:AUTH_TERMS_VERSION,termsUrl:terms.href};
+}

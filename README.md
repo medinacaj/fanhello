@@ -27,6 +27,21 @@ pnpm build
 ```
 
 ## Alcance operativo
-No ofrece pagos ni retiros reales, registro público, KYC ni contenido regulado todavía. Proxy HTTPS, cuentas de servicio con privilegios separados, políticas de retención, restauración validada y revisión jurídica/proveedores son requisitos previos a producción.
+No ofrece pagos ni retiros reales, KYC ni contenido regulado. El registro se mantiene desactivado por defecto. Proxy HTTPS, cuentas de servicio con privilegios separados, políticas de retención, restauración validada y revisión jurídica/proveedores son requisitos previos a producción.
 
 Código original bajo Apache-2.0. [Arquitectura](docs/ARCHITECTURE.md) · [Referencias](docs/REFERENCES.md) · [Seguridad](SECURITY.md).
+
+## Cuentas en pruebas locales
+
+Las rutas de cuentas están deshabilitadas por defecto. Para un entorno local aislado, configura
+`AUTH_ENABLE=true`, `API_NODE_ENV=development`, `CREATORHUB_SHOW_ACCOUNTS=true`,
+`AUTH_ORIGIN=http://127.0.0.1:8080`, `AUTH_TERMS_VERSION` y `AUTH_TERMS_URL`
+con un documento de términos aplicable. Usa `AUTH_SMTP_URL=smtp://mailpit:1025` y un
+`AUTH_MAIL_FROM` de prueba (por ejemplo, con un dominio reservado `.test`).
+Ejecuta `docker compose --profile mail-test up -d --build`; la bandeja de Mailpit
+se limita a `127.0.0.1:8025`. No uses Mailpit ni estas opciones de desarrollo en producción.
+
+El flujo requiere verificar el correo antes de elegir contraseña y registrar la aceptación
+de los términos. La URL de verificación lleva un fragmento para no enviar el token
+en la navegación GET. Introduce credenciales SMTP reales exclusivamente mediante
+secretos del alojamiento. Se requiere HTTPS y SMTP autenticado fuera de desarrollo.

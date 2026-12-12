@@ -20,7 +20,7 @@ export function connectVerification(sql:Sql) {
      RETURNING user_id`;
    return rows.length===1 ? token : null;
   },
-  async consume(token:string):Promise<boolean> {
+  async consume(token:string,passwordHash:string,termsVersion:string):Promise<boolean> {
    const digest=sessionTokenDigest(token);
    if(!digest) return false;
    return sql.begin(async (tx)=>{
@@ -34,7 +34,8 @@ export function connectVerification(sql:Sql) {
      WHERE user_id=${verification.user_id} AND digest=${digest}
        AND consumed_at IS NULL AND expires_at>now() RETURNING user_id`;
     if(!won) return false;
-    await tx`UPDATE users SET email_verified_at=now() WHERE id=${verification.user_id}`;
+    await tx`UPDATE users SET email_verified_at=now(),password_hash=${passwordHash} WHERE id=${verification.user_id}`;
+    await tx`INSERT INTO terms_acceptances (user_id,version) VALUES (${verification.user_id},${termsVersion})`;
     return true;
    });
   }

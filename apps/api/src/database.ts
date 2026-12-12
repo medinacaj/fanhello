@@ -1,8 +1,9 @@
 import postgres from 'postgres';
 import type { FeedPost, Repository } from './app.ts';
-export function connectDatabase(url:string): Repository & {close(): Promise<void>} {
+export function connectDatabase(url:string): Repository & {close(): Promise<void>; sql:ReturnType<typeof postgres>} {
   const sql=postgres(url,{max:8,connect_timeout:4,idle_timeout:30});
   return {
+    sql,
     async ready() {
       const [row]=await sql<{healthy:boolean}[]>`SELECT
         to_regclass('public.posts') IS NOT NULL

@@ -8,4 +8,13 @@ El proxy sirve el frontend en / y Fastify en /api/*, mismo origen. GET /api/open
 | GET /api/health/ready | 200 si la base y el esquema inicial están disponibles, 503 si no |
 | GET /api/feed?limit=20 | Publicaciones públicas de creadores activos (1–50, por defecto 20); 400 con límite inválido, 503 si la consulta no puede completarse |
 
-El feed no devuelve correos, hashes, activos, borradores, programados, posts premium ni registros de creadores suspendidos. No hay API de escritura ni pago desplegable en este corte.
+El feed no devuelve correos, hashes, activos, borradores, programados, posts premium ni registros de creadores suspendidos. No hay API de escritura de publicaciones ni pagos en este corte.
+
+## Cuentas opcionales
+Cuando la integración de cuentas está habilitada, `GET /api/auth/config` publica la
+versión y enlace de los términos; `POST /api/auth/register` solicita el correo de
+verificación; `POST /api/auth/verify` consume el token y fija contraseña y términos.
+`POST /api/auth/login` establece una cookie HttpOnly; `GET /api/auth/session`
+devuelve la cuenta propia; `POST /api/auth/logout` revoca la sesión actual.
+La autenticación y los límites son de una instancia; para varios nodos se requiere
+un limitador compartido y una política operativa de reintento de correo.

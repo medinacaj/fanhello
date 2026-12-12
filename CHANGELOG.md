@@ -4,3 +4,4 @@
 - API de salud, esquema inicial PostgreSQL y lectura de publicaciones públicas.
 - Persistencia de sesiones y revocación por titular, sin exponer rutas de login todavía.
 - Tokens de verificación con caducidad y consumo atómico; no expuestos al público.
+- Registro con comprobación de correo, ingreso, cierre y aceptación versionada; deshabilitados por defecto.

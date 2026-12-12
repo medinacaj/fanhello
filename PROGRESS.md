@@ -7,7 +7,7 @@ Corte: 2026-12-12 UTC. **En construcción. No es una release ni un despliegue co
 | Monorepo, frontend y API | pnpm/Turbo, Next.js, Fastify, OpenAPI, feed de PostgreSQL | pnpm lint, typecheck, test y build; prueba de integración | Probado localmente |
 | Datos y migración | PostgreSQL/Prisma, tres tablas iniciales, restricciones e índices; Driver SQL parametrizado en runtime | PostgreSQL 17.12, Prisma validate, dos ejecuciones de migrate deploy | Probado localmente; no todo el modelo |
 | Visibilidad pública | Selección en SQL antes de limitar; política por objeto separada | Casos público, premium, programado, borrador, suspensión; unidad e integración | Feed público probado; acceso premium aún no expuesto |
-| Cuentas y sesiones | Primitivas scrypt y tokens opacos, tabla sessions y repositorio de sesiones | tests/auth.test.mjs y tests/sessions.integration.mjs en PostgreSQL | Persistencia y revocación probadas internamente; sin registro/login, entrega de verificación ni 2FA expuestos |
+| Cuentas y sesiones | Primitivas scrypt y tokens opacos, tabla sessions y repositorio de sesiones | tests/auth.test.mjs y tests/sessions.integration.mjs en PostgreSQL | Registro, verificación SMTP, login/logout y persistencia probados localmente; recuperación, historial de dispositivos y 2FA pendientes |
 | Creadores, social y moderación | Estructura de perfiles y posts solo de lectura | Tests del feed | CRUD, publicación, verificación, admin y moderación pendientes |
 | Pagos y contabilidad | Guardrail que no permite sandbox en producción | Tests del guardrail | No hay compra sandbox ni contabilidad; pagos y cobros reales deshabilitados |
 | Multimedia, chat, directos, notificaciones, analítica y PWA | No expuestos | Sin pruebas ejecutadas | Pendiente |
@@ -16,7 +16,7 @@ Corte: 2026-12-12 UTC. **En construcción. No es una release ni un despliegue co
 
 ## Bloqueos y continuación
 - Vercel requiere autorización del propietario. El despliegue de prueba también requiere una base separada, sin datos personales, y verificar disponibilidad de la API. No se contrata alojamiento ni se usa información de otro proyecto.
-- Siguiente trabajo: conectar registro, correo de verificación, login/logout y cookies a las primitivas persistentes, con límites de abuso y pruebas de permisos. Implementar luego perfil/creadores y publicación antes del sandbox.
+- Siguiente trabajo: implementar recuperación de contraseña de un solo uso y revocación global, y añadir roles persistentes antes de exponer onboarding y publicación de creadores. Implementar luego perfil/creadores y publicación antes del sandbox.
 - No se escriben datos en bases de producción. El seed E2E se limita a una base desechable cuyo nombre termina en `_test`; los valores son ficticios.
 
 ## Evidencia de esta entrega
@@ -29,3 +29,5 @@ Corte: 2026-12-12 UTC. **En construcción. No es una release ni un despliegue co
 - Sesiones: dos migraciones aplicadas y luego detectadas sin pendientes; 11 pruebas unitarias y 2 de integración correctas. El repositorio rechaza cuentas no verificadas o suspendidas, y revoca únicamente sesiones del titular. Se almacena el resumen del token, no el token.
 
 - Verificación: tres migraciones y tres pruebas de integración correctas. El token almacenado es un resumen, expira en 15 minutos y solo una de dos confirmaciones concurrentes lo consume; emisión limitada por cuenta. No hay entrega de correo conectada a estas primitivas aún.
+
+- Cuentas: 4 migraciones aplicadas, 11 pruebas unitarias y 4 de integración correctas. Chromium móvil real: registro → recepción SMTP en un buzón exclusivamente de prueba → confirmación y términos → login → recarga → logout. El modo de cuentas está apagado por defecto. No se enviaron correos externos ni se configuró producción.

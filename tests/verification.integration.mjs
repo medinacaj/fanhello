@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {createRequire} from 'node:module';
 import {randomUUID} from 'node:crypto';
+import {hashPassword} from '../packages/auth/src/credentials.ts';
 import {connectVerification} from '../apps/api/src/verification.ts';
 const require=createRequire(new URL('../apps/api/package.json',import.meta.url));
 const postgres=require('postgres');
@@ -10,6 +11,8 @@ if(!url || !new URL(url).pathname.endsWith('_test')) throw new Error('Use a disp
 test('verification tokens are secret, expire, are throttled and are single use across concurrent requests',async(t)=>{
  const sql=postgres(url);
  const api=connectVerification(sql);
+ const passwordHash=await hashPassword('A fictional password for integration 2026');
+ const consume=(token)=>api.consume(token,passwordHash,'e2e-v1');
  const a=randomUUID(),b=randomUUID(),c=randomUUID();
  t.after(async()=>{try{await sql`DELETE FROM users WHERE id IN (${a},${b},${c})`;}finally{await sql.end();}});
  await sql`INSERT INTO users(id,email,password_hash,suspended_at) VALUES
@@ -21,17 +24,17 @@ test('verification tokens are secret, expire, are throttled and are single use a
  assert.equal(await api.issue(a),null);
  const [res]=await sql`SELECT digest FROM email_verifications WHERE user_id=${a}`;
  assert.notEqual(res.digest,good);
- assert.equal(await api.consume('not-valid'),false);
- const out=await Promise.all([api.consume(good),api.consume(good)]);
+ assert.equal(await consume('not-valid'),false);
+ const out=await Promise.all([consume(good),consume(good)]);
  assert.equal(out.filter(Boolean).length,1);
  assert.equal(await api.issue(a),null);
  const [user]=await sql`SELECT email_verified_at AS stamp FROM users WHERE id=${a}`;
  assert.ok(user.stamp instanceof Date);
  const old=await api.issue(b);
  await sql`UPDATE email_verifications SET issued_at=now()-interval '20 minutes',expires_at=now()-interval '5 minutes' WHERE user_id=${b}`;
- assert.equal(await api.consume(old),false);
+ assert.equal(await consume(old),false);
  const replacement=await api.issue(b);
  assert.notEqual(replacement,old);
- assert.equal(await api.consume(old),false);
- assert.equal(await api.consume(replacement),true);
+ assert.equal(await consume(old),false);
+ assert.equal(await consume(replacement),true);
 });

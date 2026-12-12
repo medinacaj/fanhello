@@ -1,0 +1,53 @@
+import type {FastifyInstance,FastifyRequest} from 'fastify';
+import rateLimit from '@fastify/rate-limit';
+import type {connectAccounts} from './accounts.ts';
+
+export type AuthRoutes={account:Awaited<ReturnType<typeof connectAccounts>>;origin:string;termsVersion:string;termsUrl?:string};
+const WEEK_SECONDS=604800;
+const emailField={type:'string',minLength:3,maxLength:254,pattern:'^[A-Za-z0-9][A-Za-z0-9._+%-]{0,63}@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$'};
+const passwordField={type:'string',minLength:12,maxLength:512};
+function body(properties:Record<string,unknown>) {return {type:'object',additionalProperties:false,required:Object.keys(properties),properties};}
+export async function addAuthRoutes(app:FastifyInstance,{account,origin,termsVersion,termsUrl}:AuthRoutes) {
+ const parsed=new URL(origin);
+ const https=parsed.protocol==='https:';
+ if(parsed.origin!==origin || (!https && !(parsed.protocol==='http:' && ['localhost','127.0.0.1','[::1]'].includes(parsed.hostname)))) throw new Error('Invalid authentication origin');
+ if(!termsVersion || termsVersion.length>64) throw new Error('Invalid terms version');
+ const cookieName=https?'__Host-creatorhub':'creatorhub_local';
+ const cookie=(token:string,maxAge:number)=>
+  `${cookieName}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${https?'; Secure':''}`;
+ const credential=(request:FastifyRequest)=>{
+  const matching=request.headers.cookie?.split(';').map(part=>part.trim()).filter(part=>part.startsWith(cookieName+'=')) ?? [];
+  return matching.length===1?matching[0].slice(cookieName.length+1):'';
+ };
+ await app.register(rateLimit,{global:false,hook:'onRequest'});
+ app.addHook('preHandler',async(request,reply)=>{
+  if(request.method==='POST' && request.headers.origin!==origin) return reply.code(403).send({error:'origin_not_allowed'});
+ });
+ const sensitive={config:{rateLimit:{max:8,timeWindow:'1 minute'}}};
+ app.get('/config',async()=>({termsVersion,termsUrl:termsUrl ?? null}));
+ app.post<{Body:{email:string}}>('/register',{...sensitive,schema:{body:body({email:emailField})}},async(request,reply)=>{
+  await account.register(request.body.email.toLowerCase());
+  return reply.code(202).send({status:'accepted'});
+ });
+ app.post<{Body:{token:string;password:string;termsVersion:string}}>('/verify',{...sensitive,schema:{body:body({
+  token:{type:'string',pattern:'^[A-Za-z0-9_-]{43}$'},password:passwordField,termsVersion:{type:'string',maxLength:64}
+ })}},async(request,reply)=>{
+  if(request.body.termsVersion!==termsVersion) return reply.code(409).send({error:'terms_changed'});
+  if(!await account.verify(request.body.token,request.body.password,termsVersion)) return reply.code(400).send({error:'invalid_verification'});
+  return reply.code(204).send();
+ });
+ app.post<{Body:{email:string;password:string}}>('/login',{...sensitive,schema:{body:body({email:emailField,password:passwordField})}},async(request,reply)=>{
+  const proof=await account.login(request.body.email.toLowerCase(),request.body.password);
+  if(!proof) return reply.code(401).send({error:'invalid_credentials'});
+  return reply.header('Set-Cookie',cookie(proof.token,WEEK_SECONDS)).code(204).send();
+ });
+ app.get('/session',async(request,reply)=>{
+  const user=await account.who(credential(request));
+  if(!user) return reply.code(401).send({error:'authentication_required'});
+  return user;
+ });
+ app.post('/logout',async(request,reply)=>{
+  await account.logout(credential(request));
+  return reply.header('Set-Cookie',cookie('',0)).code(204).send();
+ });
+}

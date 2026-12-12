@@ -1,5 +1,6 @@
 import Fastify from 'fastify';
 import swagger from '@fastify/swagger';
+import {addAuthRoutes,type AuthRoutes} from './auth-routes.ts';
 export type FeedPost = {id:string; title:string; body:string; creator:string; publishedAt:string};
 export type Repository = {
   ready(): Promise<boolean>;
@@ -8,7 +9,7 @@ export type Repository = {
 const postSchema={type:'object',required:['id','title','body','creator','publishedAt'],additionalProperties:false,properties:{
   id:{type:'string'},title:{type:'string'},body:{type:'string'},creator:{type:'string'},publishedAt:{type:'string'}
 }};
-export async function createApp(repository: Repository, logging=false) {
+export async function createApp(repository: Repository, logging=false,auth?:AuthRoutes) {
   const app=Fastify({logger:logging,bodyLimit:65_536,requestTimeout:15_000});
   await app.register(swagger,{openapi:{info:{title:'CreatorHub API',version:'0.1.0'}}});
   app.setErrorHandler((error,request,reply)=>{
@@ -35,6 +36,7 @@ export async function createApp(repository: Repository, logging=false) {
     try { return {items:await repository.listPublicPosts(request.query.limit ?? 20)}; }
     catch { return reply.code(503).send({error:'feed_unavailable'}); }
   });
+  if(auth) await app.register(async instance=>addAuthRoutes(instance,auth),{prefix:'/api/auth'});
   app.get('/api/openapi.json',async()=>app.swagger());
   return app;
 }

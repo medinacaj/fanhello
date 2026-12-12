@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:17.7-bookworm
+        image: postgres:17.12-bookworm
         env:
           POSTGRES_USER: ci
           POSTGRES_PASSWORD: temporary-test-fixture
@@ -37,5 +37,6 @@ jobs:
       - run: python -m pip install playwright==1.62.0
       - run: python -m playwright install --with-deps chromium --only-shell
       - run: ./scripts/test-web.sh
+      - run: ./scripts/test-auth-web.sh
       - run: ./scripts/scan-secrets.sh
       - run: pnpm audit --audit-level high
