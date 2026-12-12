@@ -1,0 +1,27 @@
+# Progreso de CreatorHub
+Corte: 2026-12-12 UTC. **En construcción. No es una release ni un despliegue comercial.**
+
+| Requisito | Implementación | Evidencia | Estado |
+|---|---|---|---|
+| Referencias y licencia | Apache-2.0, NOTICE, docs/REFERENCES.md | 14 repositorios con SHA, decisión y límites del análisis | Investigación inicial verificada; auditoría exhaustiva pendiente |
+| Monorepo, frontend y API | pnpm/Turbo, Next.js, Fastify, OpenAPI, feed de PostgreSQL | pnpm lint, typecheck, test y build; prueba de integración | Probado localmente |
+| Datos y migración | PostgreSQL/Prisma, tres tablas iniciales, restricciones e índices; Driver SQL parametrizado en runtime | PostgreSQL 17.12, Prisma validate, dos ejecuciones de migrate deploy | Probado localmente; no todo el modelo |
+| Visibilidad pública | Selección en SQL antes de limitar; política por objeto separada | Casos público, premium, programado, borrador, suspensión; unidad e integración | Feed público probado; acceso premium aún no expuesto |
+| Cuentas y sesiones | Primitivas scrypt y tokens opacos en packages/auth | tests/auth.test.mjs | Primitivas locales; sin login, registro, verificación, 2FA ni sesión persistente todavía |
+| Creadores, social y moderación | Estructura de perfiles y posts solo de lectura | Tests del feed | CRUD, publicación, verificación, admin y moderación pendientes |
+| Pagos y contabilidad | Guardrail que no permite sandbox en producción | Tests del guardrail | No hay compra sandbox ni contabilidad; pagos y cobros reales deshabilitados |
+| Multimedia, chat, directos, notificaciones, analítica y PWA | No expuestos | Sin pruebas ejecutadas | Pendiente |
+| Despliegue | Compose local con web, API, migrador, PostgreSQL y Caddy | Sin motor Docker en la sesión de verificación | Configurado, no verificado de extremo a extremo |
+| Publicación y CI | Repositorio público fan-directo identificado. Workflow manual para no consumir minutos sin ejecutar la acción | Verificar SHA remoto al publicar; ninguna corrida de Actions confirmada | Continuidad; sin v1.0.0 ni URL de aplicación |
+
+## Bloqueos y continuación
+- Vercel requiere autorización del propietario. El despliegue de prueba también requiere una base separada, sin datos personales, y verificar disponibilidad de la API. No se contrata alojamiento ni se usa información de otro proyecto.
+- Siguiente trabajo: añadir migración de sesiones, verificaciones y roles; implementación de registros con correo, revocación y expiración; correr pruebas de persistencia y permisos. Implementar luego perfil/creadores y publicación antes del sandbox.
+- No se escriben datos en bases de producción. El seed E2E se limita a una base desechable cuyo nombre termina en `_test`; los valores son ficticios.
+
+## Evidencia de esta entrega
+- `pnpm lint` y `pnpm typecheck`: 4 paquetes correctos; `pnpm build`: web y API correctas.
+- `pnpm test`: 11 pruebas correctas. `pnpm test:integration`: 1 prueba en PostgreSQL 17.12; después de reiniciar PostgreSQL se conservó el registro público y el premium permaneció oculto.
+- `scripts/test-web.sh`: Chromium 158 / Playwright, 390×844 oscuro y 1280×800 claro; feed real de la base, exclusión premium, primer foco por teclado y ancho sin desbordamiento. No es una auditoría WCAG completa.
+- `pnpm audit --audit-level high`: sin vulnerabilidades conocidas en la consulta final. Antes fallaba por `effect` transitivo de Prisma (GHSA-7589-6fvf-x4pw); fijado en 3.22.1 y se repitieron migración y pruebas. El resultado no certifica ausencia de vulnerabilidades.
+- La descarga de Chromium de Playwright fue denegada en este entorno. Se ejecutó con Chromium alternativo verificado por integridad. No se ejecutaron Compose ni GitHub Actions.

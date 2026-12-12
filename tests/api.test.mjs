@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { createApp } from '../apps/api/src/app.ts';
+const abort = async () => { throw new Error('database unavailable'); };
+test('liveness does not depend on the database', async (t) => {
+ const app = await createApp({ready:abort,listPublicPosts:abort});
+ t.after(()=>app.close());
+ const response=await app.inject({url:'/api/health/live'});
+ assert.equal(response.statusCode,200);
+ assert.deepEqual(response.json(),{status:'alive'});
+});
+test('readiness and feed fail closed without exposing internal error text', async (t) => {
+ const app = await createApp({ready:abort,listPublicPosts:abort});
+ t.after(()=>app.close());
+ for (const url of ['/api/health/ready','/api/feed']) {
+  const response=await app.inject({url});
+  assert.equal(response.statusCode,503);
+  assert.doesNotMatch(response.body,/database unavailable/);
+ }
+});
+test('feed returns only the public contract and caps page size', async (t) => {
+ let received;
+ const app = await createApp({ready:async()=>true,listPublicPosts:async (limit)=>{
+  received=limit; return [{id:'p1', title:'Hola', body:'Texto', creator:'luna', publishedAt:'2026-12-12T00:00:00Z', email:'private@example.test'}];
+ }});
+ t.after(()=>app.close());
+ const result=await app.inject({url:'/api/feed?limit=7'});
+ assert.equal(result.statusCode,200);
+ assert.equal(received,7);
+ assert.equal(result.json().items[0].title,'Hola');
+ assert.doesNotMatch(result.body,/private@example.test/);
+ assert.equal((await app.inject({url:'/api/feed?limit=51'})).statusCode,400);
+});

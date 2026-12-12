@@ -1,0 +1,60 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated"
+}
+datasource db {
+  provider = "postgresql"
+}
+enum CreatorStatus {
+  DRAFT
+  ACTIVE
+  SUSPENDED
+  @@map("creator_status")
+}
+enum PostStatus {
+  DRAFT
+  PUBLISHED
+  REMOVED
+  @@map("post_status")
+}
+enum PostAudience {
+  PUBLIC
+  FOLLOWERS
+  TIER
+  PAID
+  @@map("post_audience")
+}
+model User {
+  id           String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email        String          @unique
+  passwordHash String          @map("password_hash")
+  createdAt    DateTime        @default(now()) @map("created_at") @db.Timestamptz
+  suspendedAt  DateTime?       @map("suspended_at") @db.Timestamptz
+  creator      CreatorProfile?
+  @@map("users")
+}
+model CreatorProfile {
+  id          String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String        @unique @map("user_id") @db.Uuid
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  handle      String        @unique
+  displayName String        @map("display_name")
+  bio         String        @default("")
+  status      CreatorStatus @default(DRAFT)
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  posts       Post[]
+  @@map("creator_profiles")
+}
+model Post {
+  id          String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  creatorId   String         @map("creator_id") @db.Uuid
+  creator     CreatorProfile @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  title       String
+  body        String
+  audience    PostAudience   @default(PUBLIC)
+  status      PostStatus     @default(DRAFT)
+  createdAt   DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  publishedAt DateTime?      @map("published_at") @db.Timestamptz
+  @@index([creatorId],map:"posts_creator_id")
+  @@map("posts")
+}

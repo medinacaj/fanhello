@@ -1,0 +1,1 @@
+{"name":"@creatorhub/database","private":true,"version":"0.1.0","type":"module","scripts":{"db:validate":"prisma validate","db:migrate":"prisma migrate deploy"},"dependencies":{"prisma":"7.10.1"}}

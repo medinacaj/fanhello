@@ -1,0 +1,41 @@
+name: Verify CreatorHub
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17.7-bookworm
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: temporary-test-fixture
+          POSTGRES_DB: creatorhub_test
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 3s --health-retries 12
+    env:
+      DATABASE_URL: postgresql://ci:temporary-test-fixture@127.0.0.1:5432/creatorhub_test
+      CREATORHUB_TEST_DATABASE_URL: postgresql://ci:temporary-test-fixture@127.0.0.1:5432/creatorhub_test
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v6
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v6
+        with: {node-version: '24.24.0'}
+      - run: npm install --global pnpm@11.25.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm --filter @creatorhub/database db:migrate
+      - run: pnpm test:integration
+      - run: pnpm build
+      - uses: actions/setup-python@v6
+        with: {python-version: '3.12'}
+      - run: python -m pip install playwright==1.62.0
+      - run: python -m playwright install --with-deps chromium --only-shell
+      - run: ./scripts/test-web.sh
+      - run: ./scripts/scan-secrets.sh
+      - run: pnpm audit --audit-level high

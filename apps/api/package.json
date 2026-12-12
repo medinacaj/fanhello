@@ -1,0 +1,1 @@
+{"name":"@creatorhub/api","version":"0.1.0","private":true,"type":"module","scripts":{"dev":"node --watch src/server.ts","start":"node src/server.ts","build":"tsc --noEmit","typecheck":"tsc --noEmit","lint":"eslint src"},"dependencies":{"fastify":"5.12.9","@fastify/swagger":"9.10.0","@creatorhub/shared":"workspace:*","postgres":"3.4.7"}}

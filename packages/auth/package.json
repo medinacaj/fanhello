@@ -1,0 +1,1 @@
+{"name":"@creatorhub/auth","version":"0.1.0","type":"module","private":true,"exports":{"./credentials":"./src/credentials.ts"},"scripts":{"typecheck":"tsc --noEmit --strict --module nodenext --target es2024 --types node src/credentials.ts","lint":"eslint src"}}

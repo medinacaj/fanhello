@@ -1,0 +1,67 @@
+name: creatorhub
+services:
+  postgres:
+    image: postgres:17.7-bookworm
+    environment:
+      POSTGRES_USER: creatorhub
+      POSTGRES_DB: creatorhub
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Ejecuta scripts/setup-local.sh}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U creatorhub -d creatorhub"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+  migrate:
+    build: {context: ., dockerfile: infrastructure/Dockerfile, target: api}
+    command: ["pnpm", "--filter", "@creatorhub/database", "db:migrate"]
+    environment:
+      DATABASE_URL: postgresql://creatorhub:${POSTGRES_PASSWORD:?Ejecuta scripts/setup-local.sh}@postgres:5432/creatorhub
+    networks: [data]
+    depends_on:
+      postgres: {condition: service_healthy}
+  api:
+    build: {context: ., dockerfile: infrastructure/Dockerfile, target: api}
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      DATABASE_URL: postgresql://creatorhub:${POSTGRES_PASSWORD:?Ejecuta scripts/setup-local.sh}@postgres:5432/creatorhub
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    networks: [data, edge]
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:3001/api/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    restart: unless-stopped
+  web:
+    build: {context: ., dockerfile: infrastructure/Dockerfile, target: web}
+    environment:
+      INTERNAL_API_ORIGIN: http://api:3001
+    networks: [edge]
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    restart: unless-stopped
+  proxy:
+    image: caddy:2.10.2-alpine
+    ports: ["127.0.0.1:${HTTP_PORT:-8080}:8080"]
+    volumes:
+      - ./infrastructure/Caddyfile:/etc/caddy/Caddyfile:ro
+    networks: [edge]
+    depends_on:
+      web: {condition: service_healthy}
+    restart: unless-stopped
+networks:
+  data: {internal: true}
+  edge: {}
+volumes:
+  pgdata: {}

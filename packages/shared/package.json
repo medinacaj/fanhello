@@ -1,0 +1,1 @@
+{"name":"@creatorhub/shared","version":"0.1.0","private":true,"type":"module","exports":{"./policy":"./src/policy.ts"},"scripts":{"typecheck":"tsc --noEmit --strict --module nodenext --target es2024 src/policy.ts","lint":"eslint src"}}

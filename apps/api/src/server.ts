@@ -1,0 +1,11 @@
+import {createApp} from './app.ts';
+import {connectDatabase} from './database.ts';
+const url=process.env.DATABASE_URL;
+if(!url) throw new Error('DATABASE_URL is required');
+const port=Number(process.env.PORT ?? '3001');
+if (!Number.isSafeInteger(port) || port<1 || port>65535) throw new Error('Invalid PORT');
+const db=connectDatabase(url);
+const app=await createApp(db,true);
+app.addHook('onClose',()=>db.close());
+for(const signal of ['SIGINT','SIGTERM'] as const) process.once(signal,()=>{void app.close();});
+await app.listen({host:process.env.HOST ?? '127.0.0.1',port});

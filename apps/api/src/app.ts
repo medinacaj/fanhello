@@ -1,0 +1,40 @@
+import Fastify from 'fastify';
+import swagger from '@fastify/swagger';
+export type FeedPost = {id:string; title:string; body:string; creator:string; publishedAt:string};
+export type Repository = {
+  ready(): Promise<boolean>;
+  listPublicPosts(limit:number): Promise<FeedPost[]>;
+};
+const postSchema={type:'object',required:['id','title','body','creator','publishedAt'],additionalProperties:false,properties:{
+  id:{type:'string'},title:{type:'string'},body:{type:'string'},creator:{type:'string'},publishedAt:{type:'string'}
+}};
+export async function createApp(repository: Repository, logging=false) {
+  const app=Fastify({logger:logging,bodyLimit:65_536,requestTimeout:15_000});
+  await app.register(swagger,{openapi:{info:{title:'CreatorHub API',version:'0.1.0'}}});
+  app.setErrorHandler((error,request,reply)=>{
+    const status=(error as {statusCode?:number}).statusCode ?? 500;
+    if(status<500) return reply.code(status).send({error:'invalid_request'});
+    request.log.error({code:(error as {code?:string}).code ?? 'INTERNAL'},'API request failed');
+    return reply.code(500).send({error:'internal_error'});
+  });
+  app.addHook('onSend',async (_request,reply,payload)=>{
+    reply.header('Cache-Control','no-store').header('X-Content-Type-Options','nosniff');
+    return payload;
+  });
+  app.get('/api/health/live', async()=>({status:'alive'}));
+  app.get('/api/health/ready',async (_request,reply)=>{
+    try { if(await repository.ready()) return {status:'ready'}; } catch { /* DB may be offline */ }
+    return reply.code(503).send({status:'unavailable'});
+  });
+  app.get<{Querystring:{limit?:number}}>('/api/feed',{
+    schema:{
+      querystring:{type:'object',properties:{limit:{type:'integer',minimum:1,maximum:50}},additionalProperties:false},
+      response:{200:{type:'object',required:['items'],properties:{items:{type:'array',items:postSchema}}}}
+    }
+  },async (request,reply)=>{
+    try { return {items:await repository.listPublicPosts(request.query.limit ?? 20)}; }
+    catch { return reply.code(503).send({error:'feed_unavailable'}); }
+  });
+  app.get('/api/openapi.json',async()=>app.swagger());
+  return app;
+}
