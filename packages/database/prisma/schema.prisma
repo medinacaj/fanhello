@@ -38,6 +38,7 @@ model User {
   roles UserRole[]
   reviews CreatorReviewLog[]
   purchases Purchase[]
+  paypalMembershipAttempt PaypalMembershipAttempt?
   creator      CreatorProfile?
   @@map("users")
 }
@@ -195,4 +196,15 @@ model LedgerLine {
   amountMinor BigInt @map("amount_minor")
   @@id([entryId,account])
   @@map("ledger_lines")
+}
+
+
+model PaypalMembershipAttempt {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId String @unique @map("user_id") @db.Uuid
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  providerId String? @unique @map("provider_id")
+  approvalUrl String? @map("approval_url")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  @@map("paypal_membership_attempts")
 }

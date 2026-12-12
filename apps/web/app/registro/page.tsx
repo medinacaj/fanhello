@@ -10,6 +10,6 @@ export default async function RegisterPage(){
  return <main id="main">
    <h1>Crea tu cuenta</h1>
    <p>La misma cuenta te sirve para explorar y para solicitar un perfil de creador.</p>
-   <AccountAccess sandbox={config.sandbox} initialView="register"/>
+   <AccountAccess sandbox={config.sandbox} paypalSandbox={config.paypalSandbox} initialView="register"/>
  </main>;
 }

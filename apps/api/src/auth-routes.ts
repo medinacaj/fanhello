@@ -2,14 +2,15 @@ import type {FastifyInstance,FastifyRequest} from 'fastify';
 import rateLimit from '@fastify/rate-limit';
 import type {connectCommerce} from './commerce.ts';
 import type {connectStudio,ProfileInput,DraftInput,SandboxPrice} from './studio.ts';
+import type {connectPaypalMembership} from './paypal-membership.ts';
 import type {connectAccounts} from './accounts.ts';
 
-export type AuthRoutes={account:Awaited<ReturnType<typeof connectAccounts>>;origin:string;termsVersion:string;termsUrl?:string;studio?:ReturnType<typeof connectStudio>;commerce?:ReturnType<typeof connectCommerce>};
+export type AuthRoutes={account:Awaited<ReturnType<typeof connectAccounts>>;origin:string;termsVersion:string;termsUrl?:string;studio?:ReturnType<typeof connectStudio>;commerce?:ReturnType<typeof connectCommerce>;membership?:ReturnType<typeof connectPaypalMembership>};
 const WEEK_SECONDS=604800;
 const emailField={type:'string',minLength:3,maxLength:254,pattern:'^[A-Za-z0-9][A-Za-z0-9._+%-]{0,63}@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$'};
 const passwordField={type:'string',minLength:12,maxLength:512};
 function body(properties:Record<string,unknown>) {return {type:'object',additionalProperties:false,required:Object.keys(properties),properties};}
-export async function addAuthRoutes(app:FastifyInstance,{account,origin,termsVersion,termsUrl,studio,commerce}:AuthRoutes) {
+export async function addAuthRoutes(app:FastifyInstance,{account,origin,termsVersion,termsUrl,studio,commerce,membership}:AuthRoutes) {
  const parsed=new URL(origin);
  const https=parsed.protocol==='https:';
  if(parsed.origin!==origin || (!https && !(parsed.protocol==='http:' && ['localhost','127.0.0.1','[::1]'].includes(parsed.hostname)))) throw new Error('Invalid authentication origin');
@@ -26,7 +27,7 @@ export async function addAuthRoutes(app:FastifyInstance,{account,origin,termsVer
   if(request.method==='POST' && request.headers.origin!==origin) return reply.code(403).send({error:'origin_not_allowed'});
  });
  const sensitive={config:{rateLimit:{max:8,timeWindow:'1 minute'}}};
- app.get('/config',async()=>({termsVersion,termsUrl:termsUrl ?? null,sandbox:Boolean(commerce)}));
+ app.get('/config',async()=>({termsVersion,termsUrl:termsUrl ?? null,sandbox:Boolean(commerce),paypalSandbox:Boolean(membership)}));
  app.post<{Body:{email:string}}>('/register',{...sensitive,schema:{body:body({email:emailField})}},async(request,reply)=>{
   await account.register(request.body.email.toLowerCase());
   return reply.code(202).send({status:'accepted'});
@@ -62,6 +63,21 @@ export async function addAuthRoutes(app:FastifyInstance,{account,origin,termsVer
   await account.logout(credential(request));
   return reply.header('Set-Cookie',cookie('',0)).code(204).send();
  });
+
+ if(membership){
+  app.get('/membership',sensitive,async(request,reply)=>{
+   const user=await account.who(credential(request));
+   if(!user)return reply.code(401).send({error:'authentication_required'});
+   try{return {plan:await membership.plan(),...await membership.state(user.id)};}
+   catch{return reply.code(503).send({error:'paypal_unavailable'});}
+  });
+  app.post('/membership/checkout',sensitive,async(request,reply)=>{
+   const user=await account.who(credential(request));
+   if(!user)return reply.code(401).send({error:'authentication_required'});
+   try{return await membership.checkout(user.id);}
+   catch{return reply.code(503).send({error:'paypal_unavailable'});}
+  });
+ }
  if(studio){
   app.get('/studio',async(request,reply)=>{
    const user=await account.who(credential(request));

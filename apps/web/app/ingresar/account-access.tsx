@@ -2,7 +2,7 @@
 import {useEffect,useState,type FormEvent} from 'react';
 
 type View='login'|'register'|'forgot';
-export function AccountAccess({sandbox,initialView='login'}:{sandbox:boolean;initialView?:View}) {
+export function AccountAccess({sandbox,paypalSandbox=false,initialView='login'}:{sandbox:boolean;paypalSandbox?:boolean;initialView?:View}) {
  const [feedback,setFeedback]=useState('');
  const [email,setEmail]=useState('');
  const [view,setView]=useState<View>(initialView);
@@ -40,7 +40,7 @@ export function AccountAccess({sandbox,initialView='login'}:{sandbox:boolean;ini
   }catch{setFeedback('No hay conexión. Inténtalo de nuevo.');}finally{setBusy(false);}
  }
  return <section className="account state" aria-label="Acceso a la cuenta">
-  {session?<><p>Sesión activa: <strong>{session}</strong></p><p><a href="/creador">Abrir estudio de creación</a></p>{sandbox&&<p><a href="/sandbox">Compras de prueba</a></p>}<button disabled={busy} onClick={logout}>Cerrar sesión</button></>:
+  {session?<><p>Sesión activa: <strong>{session}</strong></p><p><a href="/creador">Abrir estudio de creación</a></p>{paypalSandbox&&<p><a href="/membresia">Membresía mensual</a></p>}{sandbox&&<p><a href="/sandbox">Compras de prueba</a></p>}<button disabled={busy} onClick={logout}>Cerrar sesión</button></>:
    <form onSubmit={submit}>
     <h2>{view==='login'?'Iniciar sesión':view==='forgot'?'Recuperar contraseña':'Crear cuenta'}</h2>
     <label>Correo electrónico<input required type="email" name="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} maxLength={254}/></label>

@@ -35,6 +35,10 @@ services:
       AUTH_TERMS_URL: ${AUTH_TERMS_URL:-}
       AUTH_SMTP_URL: ${AUTH_SMTP_URL:-}
       AUTH_MAIL_FROM: ${AUTH_MAIL_FROM:-}
+      PAYPAL_MEMBERSHIP_MODE: ${PAYPAL_MEMBERSHIP_MODE:-disabled}
+      PAYPAL_CLIENT_ID: ${PAYPAL_CLIENT_ID:-}
+      PAYPAL_CLIENT_SECRET: ${PAYPAL_CLIENT_SECRET:-}
+      PAYPAL_PLAN_ID: ${PAYPAL_PLAN_ID:-}
       HOST: 0.0.0.0
       DATABASE_URL: postgresql://creatorhub:${POSTGRES_PASSWORD:?Ejecuta scripts/setup-local.sh}@postgres:5432/creatorhub
     depends_on:
