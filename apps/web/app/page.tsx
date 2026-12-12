@@ -1,9 +1,9 @@
+import {readApi} from '../server/api';
 export const dynamic='force-dynamic';
 type FeedPost={id:string;title:string;body:string;creator:string;publishedAt:string};
 async function loadFeed():Promise<{items:FeedPost[]} | null> {
  try {
-   const origin=process.env.INTERNAL_API_ORIGIN ?? 'http://127.0.0.1:3001';
-   const response=await fetch(new URL('/api/feed',origin),{cache:'no-store',signal:AbortSignal.timeout(4000)});
+   const response=await readApi('/api/feed');
    if(!response.ok) return null;
    return await response.json() as {items:FeedPost[]};
  } catch {return null;}

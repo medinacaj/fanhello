@@ -60,6 +60,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@creatorhub/api':
+        specifier: workspace:*
+        version: link:../api
       next:
         specifier: 16.5.1
         version: 16.5.1(@types/node@24.10.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)

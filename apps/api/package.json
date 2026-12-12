@@ -9,7 +9,8 @@
     "build": "tsc --noEmit",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src",
-    "studio:review": "node src/studio-review.ts"
+    "studio:review": "node src/studio-review.ts",
+    "preview:db": "node src/preview-db.ts"
   },
   "dependencies": {
     "fastify": "5.12.9",
@@ -23,5 +24,10 @@
   },
   "devDependencies": {
     "@types/nodemailer": "8.0.2"
+  },
+  "exports": {
+    "./app": "./src/app.ts",
+    "./database": "./src/database.ts",
+    "./configured-auth": "./src/configured-auth.ts"
   }
 }

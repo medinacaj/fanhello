@@ -1,1 +1,23 @@
-{"name":"@creatorhub/web","version":"0.1.0","private":true,"scripts":{"dev":"next dev","start":"next start","build":"next build","typecheck":"tsc --noEmit","lint":"eslint app"},"dependencies":{"next":"16.5.1","react":"19.3.1","react-dom":"19.3.1"},"devDependencies":{"@types/react":"19.3.3","@types/react-dom":"19.3.0"}}
+{
+  "name": "@creatorhub/web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "start": "next start",
+    "build": "next build",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint app server"
+  },
+  "dependencies": {
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "@creatorhub/api": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0"
+  },
+  "type": "module"
+}

@@ -37,3 +37,5 @@ Corte: 2026-12-12 UTC. **En construcción. No es una release ni un despliegue co
 - Estudio: seis migraciones, 11 pruebas unitarias y 6 de integración. Chromium móvil verificó solicitud, rechazo de publicación sin aprobación, revisión autorizada por CLI, borrador oculto y publicación visible en el feed. La aprobación para publicar no representa verificación de identidad o edad.
 
 - Sandbox PPV: 7 migraciones, 13 pruebas unitarias y 7 integraciones. Pruebas de concurrencia, inmutabilidad, rechazo de asiento descuadrado y acceso solo por compra. Chromium móvil verificó catálogo separado, publicación PPV propia, compra ficticia y desbloqueo después de recargar. Las rutas no se registran en producción.
+
+- Vista para Vercel: Next y Fastify funcionan bajo el mismo origen con PostgreSQL real. Validé 3 escenarios del adaptador, dos ejecuciones idempotentes del aprovisionamiento, respuesta de portada y feed con dos publicaciones ficticias, readiness y ausencia de cuenta/pagos en la vista. También pasaron Chromium y los flujos de cuenta, estudio y sandbox al arrancar el API independiente. El despliegue remoto requiere una base PostgreSQL exclusiva conectada.
