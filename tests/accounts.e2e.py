@@ -4,6 +4,7 @@ from email.parser import BytesParser
 from pathlib import Path
 import os
 import re
+import subprocess
 from playwright.sync_api import sync_playwright
 
 origin = "http://127.0.0.1:3300"
@@ -56,4 +57,29 @@ with sync_playwright() as engine:
     page.get_by_role("button",name="Entrar").click()
     page.get_by_text("Sesión activa:").wait_for()
     print("PASS Chromium móvil: registro, verificación, sesión, correo de recuperación y acceso con nueva contraseña")
+    page.get_by_role("link",name="Abrir estudio de creación").click()
+    page.get_by_label("Nombre público").fill("Estudio ficticio de pruebas")
+    page.get_by_label("Usuario (letras").fill("studio_e2e")
+    page.get_by_label("Biografía").fill("Cuenta ficticia de esta prueba.")
+    page.get_by_role("button",name="Enviar perfil a revisión").click()
+    page.get_by_text("Perfil pendiente de revisión.").wait_for()
+    unauthorised = page.request.post(origin+"/api/auth/studio/posts",headers={"Origin":origin},
+        data={"title":"No debe guardarse","body":"bloqueado"})
+    assert unauthorised.status == 403
+    profile=page.request.get(origin+"/api/auth/studio").json()["profile"]
+    subprocess.run(["node","apps/api/src/studio-review.ts","e2e-moderator@example.test",profile["id"],"ACTIVE"],
+        check=True, text=True, capture_output=True, env={**os.environ,"DATABASE_URL":os.environ["CREATORHUB_TEST_DATABASE_URL"]})
+    page.reload()
+    page.get_by_text("Perfil aprobado para publicar.").wait_for()
+    page.get_by_label("Título").fill("Publicación de estudio E2E")
+    page.get_by_label("Texto").fill("Texto que solo aparece después de publicar")
+    page.get_by_role("button",name="Guardar borrador").click()
+    page.get_by_role("heading",name="Publicación de estudio E2E").wait_for()
+    assert not any(post["title"]=="Publicación de estudio E2E"
+        for post in page.request.get(origin+"/api/feed").json()["items"])
+    page.get_by_role("button",name="Publicar «Publicación de estudio E2E»").click()
+    page.get_by_text("Publicación visible en el feed.").wait_for()
+    page.goto(origin)
+    page.get_by_role("heading",name="Publicación de estudio E2E").wait_for()
+    print("PASS Chromium móvil: solicitud de creador, revisión autorizada, borrador privado y publicación real")
     browser.close()

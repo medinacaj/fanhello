@@ -22,3 +22,10 @@ un limitador compartido y una política operativa de reintento de correo.
 `POST /api/auth/forgot` inicia la recuperación con una respuesta genérica;
 `POST /api/auth/reset` consume un enlace válido, cambia la contraseña y revoca
 las sesiones existentes. Ambos rechazan orígenes ajenos y limitan los intentos.
+
+## Estudio
+`GET /api/auth/studio` devuelve perfil y publicaciones propios.
+`POST /api/auth/studio/profile` solicita un perfil; `POST /api/auth/studio/posts`
+guarda un borrador público de texto; `POST /api/auth/studio/posts/:id/publish` lo
+publica si la cuenta es titular y el perfil está activo. La revisión no se
+expone en HTTP. La CLI de operación exige cuenta revisora verificada y rol autorizado.

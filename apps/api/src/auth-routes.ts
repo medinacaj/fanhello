@@ -1,13 +1,14 @@
 import type {FastifyInstance,FastifyRequest} from 'fastify';
 import rateLimit from '@fastify/rate-limit';
+import type {connectStudio,ProfileInput,DraftInput} from './studio.ts';
 import type {connectAccounts} from './accounts.ts';
 
-export type AuthRoutes={account:Awaited<ReturnType<typeof connectAccounts>>;origin:string;termsVersion:string;termsUrl?:string};
+export type AuthRoutes={account:Awaited<ReturnType<typeof connectAccounts>>;origin:string;termsVersion:string;termsUrl?:string;studio?:ReturnType<typeof connectStudio>};
 const WEEK_SECONDS=604800;
 const emailField={type:'string',minLength:3,maxLength:254,pattern:'^[A-Za-z0-9][A-Za-z0-9._+%-]{0,63}@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$'};
 const passwordField={type:'string',minLength:12,maxLength:512};
 function body(properties:Record<string,unknown>) {return {type:'object',additionalProperties:false,required:Object.keys(properties),properties};}
-export async function addAuthRoutes(app:FastifyInstance,{account,origin,termsVersion,termsUrl}:AuthRoutes) {
+export async function addAuthRoutes(app:FastifyInstance,{account,origin,termsVersion,termsUrl,studio}:AuthRoutes) {
  const parsed=new URL(origin);
  const https=parsed.protocol==='https:';
  if(parsed.origin!==origin || (!https && !(parsed.protocol==='http:' && ['localhost','127.0.0.1','[::1]'].includes(parsed.hostname)))) throw new Error('Invalid authentication origin');
@@ -60,4 +61,41 @@ export async function addAuthRoutes(app:FastifyInstance,{account,origin,termsVer
   await account.logout(credential(request));
   return reply.header('Set-Cookie',cookie('',0)).code(204).send();
  });
+ if(studio){
+  app.get('/studio',async(request,reply)=>{
+   const user=await account.who(credential(request));
+   if(!user)return reply.code(401).send({error:'authentication_required'});
+   return {profile:await studio.mine(user.id),posts:await studio.posts(user.id)};
+  });
+  app.post<{Body:ProfileInput}>('/studio/profile',{...sensitive,schema:{body:body({
+   handle:{type:'string',pattern:'^[a-z0-9_]{3,32}$'},
+   displayName:{type:'string',minLength:1,maxLength:80},bio:{type:'string',maxLength:2000}
+  })}},async(request,reply)=>{
+   const user=await account.who(credential(request));
+   if(!user)return reply.code(401).send({error:'authentication_required'});
+   const input={...request.body,displayName:request.body.displayName.trim(),bio:request.body.bio.trim()};
+   if(!input.displayName)return reply.code(400).send({error:'invalid_profile'});
+   const profile=await studio.request(user.id,input);
+   if(!profile)return reply.code(409).send({error:'profile_conflict'});
+   return reply.code(201).send(profile);
+  });
+  app.post<{Body:DraftInput}>('/studio/posts',{...sensitive,schema:{body:body({
+   title:{type:'string',minLength:1,maxLength:180},body:{type:'string',minLength:1,maxLength:24000}
+  })}},async(request,reply)=>{
+   const user=await account.who(credential(request));
+   if(!user)return reply.code(401).send({error:'authentication_required'});
+   const input={title:request.body.title.trim(),body:request.body.body.trim()};
+   if(!input.title||!input.body)return reply.code(400).send({error:'invalid_post'});
+   const post=await studio.draft(user.id,input);
+   if(!post)return reply.code(403).send({error:'creator_not_active'});
+   return reply.code(201).send(post);
+  });
+  app.post<{Params:{id:string}}>('/studio/posts/:id/publish',sensitive,async(request,reply)=>{
+   const user=await account.who(credential(request));
+   if(!user)return reply.code(401).send({error:'authentication_required'});
+   if(!await studio.publish(user.id,request.params.id))return reply.code(404).send({error:'draft_not_found'});
+   return reply.code(204).send();
+  });
+ }
+
 }

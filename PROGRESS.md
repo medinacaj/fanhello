@@ -8,7 +8,7 @@ Corte: 2026-12-12 UTC. **En construcción. No es una release ni un despliegue co
 | Datos y migración | PostgreSQL/Prisma, tres tablas iniciales, restricciones e índices; Driver SQL parametrizado en runtime | PostgreSQL 17.12, Prisma validate, dos ejecuciones de migrate deploy | Probado localmente; no todo el modelo |
 | Visibilidad pública | Selección en SQL antes de limitar; política por objeto separada | Casos público, premium, programado, borrador, suspensión; unidad e integración | Feed público probado; acceso premium aún no expuesto |
 | Cuentas y sesiones | Primitivas scrypt y tokens opacos, tabla sessions y repositorio de sesiones | tests/auth.test.mjs y tests/sessions.integration.mjs en PostgreSQL | Registro, verificación, recuperación SMTP, login/logout y persistencia probados localmente; historial de dispositivos y 2FA pendientes |
-| Creadores, social y moderación | Estructura de perfiles y posts solo de lectura | Tests del feed | CRUD, publicación, verificación, admin y moderación pendientes |
+| Creadores, social y moderación | Estudio: solicitud, revisión por operador con rol, bitácora, borrador y publicación pública de texto | Integración y Chromium de extremo a extremo | Probado localmente; KYC, edición, multimedia y panel administrativo pendientes |
 | Pagos y contabilidad | Guardrail que no permite sandbox en producción | Tests del guardrail | No hay compra sandbox ni contabilidad; pagos y cobros reales deshabilitados |
 | Multimedia, chat, directos, notificaciones, analítica y PWA | No expuestos | Sin pruebas ejecutadas | Pendiente |
 | Despliegue | Compose local con web, API, migrador, PostgreSQL y Caddy | Sin motor Docker en la sesión de verificación | Configurado, no verificado de extremo a extremo |
@@ -16,7 +16,7 @@ Corte: 2026-12-12 UTC. **En construcción. No es una release ni un despliegue co
 
 ## Bloqueos y continuación
 - Vercel requiere autorización del propietario. El despliegue de prueba también requiere una base separada, sin datos personales, y verificar disponibilidad de la API. No se contrata alojamiento ni se usa información de otro proyecto.
-- Siguiente trabajo: añadir roles persistentes y permisos por objeto antes de exponer onboarding, revisión de creadores y publicación. Implementar luego perfil/creadores y publicación antes del sandbox.
+- Siguiente trabajo: añadir capas de acceso premium y almacenamiento privado; después integrar el sandbox de monetización, comprobando permisos por objeto y contabilidad. Implementar luego perfil/creadores y publicación antes del sandbox.
 - No se escriben datos en bases de producción. El seed E2E se limita a una base desechable cuyo nombre termina en `_test`; los valores son ficticios.
 
 ## Evidencia de esta entrega
@@ -33,3 +33,5 @@ Corte: 2026-12-12 UTC. **En construcción. No es una release ni un despliegue co
 - Cuentas: 4 migraciones aplicadas, 11 pruebas unitarias y 4 de integración correctas. Chromium móvil real: registro → recepción SMTP en un buzón exclusivamente de prueba → confirmación y términos → login → recarga → logout. El modo de cuentas está apagado por defecto. No se enviaron correos externos ni se configuró producción.
 
 - Recuperación: 5 migraciones aplicadas, 11 pruebas unitarias, 5 integraciones y prueba Chromium con SMTP local correctas. El cambio de contraseña consume el código y revoca todas las sesiones en una transacción. Un login con el hash anterior no puede crear una sesión después del cambio.
+
+- Estudio: seis migraciones, 11 pruebas unitarias y 6 de integración. Chromium móvil verificó solicitud, rechazo de publicación sin aprobación, revisión autorizada por CLI, borrador oculto y publicación visible en el feed. La aprobación para publicar no representa verificación de identidad o edad.

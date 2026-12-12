@@ -1,0 +1,73 @@
+'use client';
+import {useCallback,useEffect,useState,type FormEvent} from 'react';
+type Profile={id:string;handle:string;displayName:string;bio:string;status:'DRAFT'|'ACTIVE'|'SUSPENDED'};
+type Post={id:string;title:string;body:string;status:'DRAFT'|'PUBLISHED'};
+type View={profile:Profile|null;posts:Post[]};
+export function Studio(){
+ const [studio,setStudio]=useState<View|null>(null);
+ const [state,setState]=useState<'loading'|'login'|'error'|'ready'>('loading');
+ const [busy,setBusy]=useState(false);
+ const [alert,setAlert]=useState('');
+ const refresh=useCallback(async()=>{
+  try{
+   const r=await fetch('/api/auth/studio',{cache:'no-store'});
+   if(r.status===401){setState('login');return;}
+   if(!r.ok){setState('error');return;}
+   setStudio(await r.json() as View);setState('ready');
+  }catch{setState('error');}
+ },[]);
+ useEffect(()=>{void refresh();},[refresh]);
+ async function mutate(path:string,payload?:object){
+  setBusy(true);setAlert('');
+  try{
+   const r=await fetch('/api/auth/studio/'+path,{method:'POST',
+    ...(payload?{headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}:{})});
+   if(!r.ok){
+    setAlert(r.status===409?'El nombre no está disponible o el perfil ya existe.':
+     r.status===429?'Espera un minuto antes de reintentar.':'No se guardó el cambio. Revisa los datos o el estado de tu perfil.');
+    return false;
+   }
+   await refresh();setAlert(path.endsWith('/publish')?'Publicación visible en el feed.':'Cambio guardado.');
+   return true;
+  }catch{setAlert('No hay conexión. Inténtalo otra vez.');return false;}
+  finally{setBusy(false);}
+ }
+ async function submit(event:FormEvent<HTMLFormElement>,path:string){
+  event.preventDefault();
+  const form=event.currentTarget;
+  if(await mutate(path,Object.fromEntries(new FormData(form))))form.reset();
+ }
+ if(state==='loading')return <p role="status">Cargando el estudio…</p>;
+ if(state==='login')return <p>Para abrir el estudio, <a href="/ingresar">inicia sesión</a>.</p>;
+ if(state==='error'||!studio)return <p role="status">No pudimos cargar el estudio. <button onClick={refresh}>Reintentar</button></p>;
+ return <>
+  {!studio.profile?<section className="state account">
+   <h2>Solicita tu perfil de creador</h2>
+   <form onSubmit={e=>submit(e,'profile')}>
+    <label>Nombre público<input name="displayName" maxLength={80} required/></label>
+    <label>Usuario (letras minúsculas, números y guion bajo)<input name="handle" minLength={3} maxLength={32} pattern="[a-z0-9_]{3,32}" required/></label>
+    <label>Biografía<textarea name="bio" maxLength={2000} rows={3}/></label>
+    <button disabled={busy}>Enviar perfil a revisión</button>
+   </form>
+  </section>:<section className="state">
+   <h2>{studio.profile.displayName}</h2><p>@{studio.profile.handle}</p>
+   <p>{studio.profile.status==='ACTIVE'?'Perfil aprobado para publicar.':studio.profile.status==='DRAFT'?'Perfil pendiente de revisión.':'Tu perfil está suspendido; no puede publicar.'}</p>
+  </section>}
+  {studio.profile?.status==='ACTIVE'&&<section className="state account">
+   <h2>Nuevo borrador público</h2>
+   <form onSubmit={e=>submit(e,'posts')}>
+    <label>Título<input name="title" maxLength={180} required/></label>
+    <label>Texto<textarea name="body" maxLength={24000} rows={6} required/></label>
+    <button disabled={busy}>Guardar borrador</button>
+   </form>
+  </section>}
+  <p role="status">{alert}</p>
+  {studio.posts.length>0&&<section className="account">
+   <h2>Tus publicaciones</h2>
+   {studio.posts.map(p=><article key={p.id}><h3>{p.title}</h3><p>{p.body}</p>
+    {p.status==='PUBLISHED'?<p>Publicado</p>:studio.profile?.status==='ACTIVE'?
+     <button disabled={busy} onClick={()=>mutate('posts/'+p.id+'/publish')}>Publicar «{p.title}»</button>:<p>Borrador</p>}
+   </article>)}
+  </section>}
+ </>;
+}

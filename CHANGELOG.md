@@ -6,3 +6,4 @@
 - Tokens de verificación con caducidad y consumo atómico; no expuestos al público.
 - Registro con comprobación de correo, ingreso, cierre y aceptación versionada; deshabilitados por defecto.
 - Recuperación de contraseña con correo, token de un solo uso y revocación de sesiones.
+- Estudio: revisión por roles, bitácora y publicación de borradores públicos de texto.

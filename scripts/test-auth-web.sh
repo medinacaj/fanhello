@@ -15,6 +15,7 @@ cleanup() {
 }
 trap cleanup EXIT
 export CREATORHUB_E2E_MAIL_FILE="$logs/message.eml"
+node apps/api/src/seed-staff-e2e.ts
 python tests/smtp_sink.py "$CREATORHUB_E2E_MAIL_FILE" 3325 >"$logs/smtp.log" 2>&1 & smtp=$!
 DATABASE_URL="$CREATORHUB_TEST_DATABASE_URL" PORT=3001 NODE_ENV=development AUTH_ENABLE=true \
  AUTH_ORIGIN=http://127.0.0.1:3300 AUTH_TERMS_VERSION=fixture-v1 AUTH_TERMS_URL=https://example.test/terms \

@@ -1,5 +1,6 @@
 import nodemailer from 'nodemailer';
 import type {Sql} from 'postgres';
+import {connectStudio} from './studio.ts';
 import {connectAccounts} from './accounts.ts';
 import type {AuthRoutes} from './auth-routes.ts';
 
@@ -36,5 +37,5 @@ export async function configuredAuth(sql:Sql,env:NodeJS.ProcessEnv):Promise<Auth
     text:`Abre este enlace para elegir una contraseña nueva. Caduca en 15 minutos. Si no solicitaste el cambio, ignora este mensaje.\n\n${link.toString()}`});
   }
  });
- return {account,origin:origin.origin,termsVersion:AUTH_TERMS_VERSION,termsUrl:terms.href};
+ return {account,origin:origin.origin,termsVersion:AUTH_TERMS_VERSION,termsUrl:terms.href,studio:connectStudio(sql)};
 }
