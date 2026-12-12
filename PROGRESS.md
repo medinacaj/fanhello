@@ -16,7 +16,7 @@ Corte: 2026-12-12 UTC. **En construcción. No es una release ni un despliegue co
 
 ## Bloqueos y continuación
 - Vercel requiere autorización del propietario. El despliegue de prueba también requiere una base separada, sin datos personales, y verificar disponibilidad de la API. No se contrata alojamiento ni se usa información de otro proyecto.
-- Siguiente trabajo: implementar tokens de verificación de un solo uso, registro y correo, rutas de login/logout y cookies, con límites de abuso y pruebas de permisos. Implementar luego perfil/creadores y publicación antes del sandbox.
+- Siguiente trabajo: conectar registro, correo de verificación, login/logout y cookies a las primitivas persistentes, con límites de abuso y pruebas de permisos. Implementar luego perfil/creadores y publicación antes del sandbox.
 - No se escriben datos en bases de producción. El seed E2E se limita a una base desechable cuyo nombre termina en `_test`; los valores son ficticios.
 
 ## Evidencia de esta entrega
@@ -27,3 +27,5 @@ Corte: 2026-12-12 UTC. **En construcción. No es una release ni un despliegue co
 - La descarga de Chromium de Playwright fue denegada en este entorno. Se ejecutó con Chromium alternativo verificado por integridad. No se ejecutaron Compose ni GitHub Actions.
 
 - Sesiones: dos migraciones aplicadas y luego detectadas sin pendientes; 11 pruebas unitarias y 2 de integración correctas. El repositorio rechaza cuentas no verificadas o suspendidas, y revoca únicamente sesiones del titular. Se almacena el resumen del token, no el token.
+
+- Verificación: tres migraciones y tres pruebas de integración correctas. El token almacenado es un resumen, expira en 15 minutos y solo una de dos confirmaciones concurrentes lo consume; emisión limitada por cuenta. No hay entrega de correo conectada a estas primitivas aún.

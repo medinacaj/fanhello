@@ -32,6 +32,7 @@ model User {
   suspendedAt  DateTime?       @map("suspended_at") @db.Timestamptz
   emailVerifiedAt DateTime? @map("email_verified_at") @db.Timestamptz
   sessions     Session[]
+  verification EmailVerification?
   creator      CreatorProfile?
   @@map("users")
 }
@@ -71,4 +72,15 @@ model Session {
   revokedAt DateTime? @map("revoked_at") @db.Timestamptz
   @@index([expiresAt], map:"sessions_expiration")
   @@map("sessions")
+}
+
+model EmailVerification {
+  userId String @id @map("user_id") @db.Uuid
+  user User @relation(fields:[userId], references:[id], onDelete:Cascade)
+  digest String @unique
+  issuedAt DateTime @default(now()) @map("issued_at") @db.Timestamptz
+  expiresAt DateTime @map("expires_at") @db.Timestamptz
+  consumedAt DateTime? @map("consumed_at") @db.Timestamptz
+  @@index([expiresAt], map:"email_verification_expiration")
+  @@map("email_verifications")
 }
