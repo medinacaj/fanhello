@@ -8,7 +8,7 @@ test('PayPal membership sandbox rejects trial plans, untrusted redirects and cro
  assert.equal(createSandboxPaypal({...base,NODE_ENV:'production'},context),undefined);
  assert.equal(createSandboxPaypal({...base,CREATORHUB_PUBLIC_PREVIEW:'true'},context),undefined);
  const fixture={plan:{status:'ACTIVE',payment_preferences:{setup_fee:{value:'0.00'}},billing_cycles:[
-  {tenure_type:'REGULAR',total_cycles:0,frequency:{interval_unit:'MONTH',interval_count:1},pricing_scheme:{fixed_price:{value:'5.00',currency_code:'USD'}}}
+  {tenure_type:'REGULAR',total_cycles:0,frequency:{interval_unit:'MONTH',interval_count:1},pricing_scheme:{fixed_price:{value:'20',currency_code:'USD'}}}
  ]},approval:'https://www.sandbox.paypal.com/webapps/billing/subscriptions?ba_token=fixture',custom:'own-request'};
  const calls=[];
  const fetcher=async(url,options={})=>{
@@ -20,11 +20,21 @@ test('PayPal membership sandbox rejects trial plans, untrusted redirects and cro
   return Response.json({id:'I-SUBTEST123',plan_id:base.PAYPAL_PLAN_ID,custom_id:fixture.custom,status:'ACTIVE'});
  };
  const adapter=createSandboxPaypal(base,context,fetcher);
- assert.deepEqual(await adapter.plan(),{currency:'USD',amount:'5.00'});
+ assert.deepEqual(await adapter.plan(),{currency:'USD',amount:'20.00'});
  assert.equal((await adapter.start('own-request')).id,'I-SUBTEST123');
  const create=calls.find(x=>x.options.headers?.['PayPal-Request-Id']);
  assert.equal(create.options.headers['PayPal-Request-Id'],'own-request');
  assert.equal(JSON.parse(create.options.body).custom_id,'own-request');
+ const amount=fixture.plan.billing_cycles[0].pricing_scheme.fixed_price;
+ amount.value='21.00';
+ const createsBefore=calls.filter(x=>new URL(x.url).pathname==='/v1/billing/subscriptions').length;
+ await assert.rejects(adapter.start('own-request'),/precio|price/i);
+ assert.equal(calls.filter(x=>new URL(x.url).pathname==='/v1/billing/subscriptions').length,createsBefore);
+ amount.value='20.00';
+ amount.currency_code='EUR';
+ await assert.rejects(adapter.plan(),/precio|price/i);
+ amount.currency_code='USD';
+
  assert.equal(await adapter.status('I-SUBTEST123','own-request'),'ACTIVE');
  await assert.rejects(adapter.status('I-SUBTEST123','other-account'));
  fixture.approval='https://evil.example/paypal';

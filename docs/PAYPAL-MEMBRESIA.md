@@ -4,7 +4,7 @@ El beneficiario es el titular del sitio. No hay cobros por creador, comisiones d
 
 ## Prueba con cuenta del propietario
 
-1. En PayPal Developer, usar una aplicación y una cuenta Business **Sandbox**, crear un producto y activar un plan mensual fijo con un solo ciclo regular indefinido, sin prueba ni costo de alta. El precio y moneda efectivos se consultan a PayPal; no se reciben del navegador.
+1. En PayPal Developer, usar una aplicación y una cuenta Business **Sandbox**, crear un producto y activar un plan mensual fijo con un solo ciclo regular indefinido, sin prueba ni costo de alta. Para la prueba, crear el plan de 20,00 USD al mes. El servidor comprueba el importe y la moneda contra `PAYPAL_EXPECTED_AMOUNT` y `PAYPAL_EXPECTED_CURRENCY` al mostrar, iniciar o reanudar el pago. No acepta precios del navegador.
 2. Aplicar la migración `202612120008_paypal_membership` en la base aislada de pruebas. Habilitar el registro con correo en esa instancia; no emplear la base de la demo.
 3. En el API de desarrollo, configurar `PAYPAL_MEMBERSHIP_MODE=sandbox`, `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET` y `PAYPAL_PLAN_ID` en el gestor de secretos o entorno local privado. Usar un origen de retorno permitido por PayPal. No guardar credenciales en Git, frontend o tickets.
 4. Crear una cuenta de CreatorHub, confirmar su correo e iniciar sesión. En `/membresia`, revisar precio y pulsar «Continuar a PayPal Sandbox». Autorizar con una cuenta compradora de pruebas y regresar a CreatorHub. Verificar en PayPal y en CreatorHub. Repetir con dos usuarios, expiración y cancelación.

@@ -10,6 +10,11 @@ type PlanResponse={status?:string;payment_preferences?:{setup_fee?:{value?:strin
  tenure_type?:string;total_cycles?:number;frequency?:{interval_unit?:string;interval_count?:number};
  pricing_scheme?:{fixed_price?:{value?:string;currency_code?:string}}
 }>};
+function positivePrice(value:string|undefined){
+ if(!value||!/^\d{1,9}(?:\.\d{1,2})?$/.test(value)||!/[1-9]/.test(value))return undefined;
+ const [whole,fraction='']=value.split('.');
+ return BigInt(whole).toString()+'.'+fraction.padEnd(2,'0');
+}
 function approvalLink(raw:string){
  const link=new URL(raw);
  if(link.protocol!=='https:'||!['sandbox.paypal.com','www.sandbox.paypal.com'].includes(link.hostname)||link.username||link.password||link.port)throw new Error('Invalid PayPal sandbox approval URL');
@@ -19,6 +24,10 @@ export function createSandboxPaypal(env:NodeJS.ProcessEnv,{origin}:{origin:strin
  if(env.PAYPAL_MEMBERSHIP_MODE!=='sandbox'||!['development','test'].includes(env.NODE_ENV??'')||env.CREATORHUB_PUBLIC_PREVIEW==='true')return;
  const {PAYPAL_CLIENT_ID:client,PAYPAL_CLIENT_SECRET:secret,PAYPAL_PLAN_ID:planId}=env;
  if(!client||!secret||!planId||!/^P-[A-Z0-9]{6,35}$/.test(planId))throw new Error('PayPal sandbox configuration is incomplete');
+ const expectedCurrency=env.PAYPAL_EXPECTED_CURRENCY??'USD';
+ const amount=positivePrice(env.PAYPAL_EXPECTED_AMOUNT??'20.00');
+ if(!/^[A-Z]{3}$/.test(expectedCurrency)||!amount)throw new Error('Invalid expected PayPal price');
+ const expectedAmount:string=amount;
  let cached:{token:string;expires:number}|undefined;
  async function token(){
   if(cached&&cached.expires>Date.now())return cached.token;
@@ -50,10 +59,10 @@ export function createSandboxPaypal(env:NodeJS.ProcessEnv,{origin}:{origin:strin
   const fee=data.payment_preferences?.setup_fee?.value??'0';
   if(data.status!=='ACTIVE'||data.billing_cycles?.length!==1||cycle?.tenure_type!=='REGULAR'||
      cycle.total_cycles!==0||cycle.frequency?.interval_unit!=='MONTH'||cycle.frequency.interval_count!==1||
-     !/^0+(?:\.0+)?$/.test(fee)||!money?.value||!/^\d{1,9}(?:\.\d{1,2})?$/.test(money.value)||
-     !/[1-9]/.test(money.value)||!money.currency_code||!/^[A-Z]{3}$/.test(money.currency_code))
+     !/^0+(?:\.0+)?$/.test(fee)||!money)
    throw new Error('Expected an active monthly PayPal plan without trial or setup fee');
-  return {currency:money.currency_code,amount:money.value};
+  if(money.currency_code!==expectedCurrency||positivePrice(money.value)!==expectedAmount)throw new Error('PayPal plan price does not match the configured amount and currency');
+  return {currency:expectedCurrency,amount:expectedAmount};
  }
  return {
   plan,
@@ -96,7 +105,9 @@ export function connectPaypalMembership(sql:Sql,paypal:Provider){
     RETURNING id::text,provider_id,approval_url,created_at>now()-interval '3 hours' AS within_retry`;
    if(row.provider_id&&row.approval_url){
     const state=await paypal.status(row.provider_id,row.id);
-    return state==='APPROVAL_PENDING'?{url:approvalLink(row.approval_url)}:{state};
+    if(state!=='APPROVAL_PENDING')return {state};
+    await paypal.plan();
+    return {url:approvalLink(row.approval_url)};
    }
    if(!row.within_retry)return {state:'REVIEW_REQUIRED'};
    const result=await paypal.start(row.id);
