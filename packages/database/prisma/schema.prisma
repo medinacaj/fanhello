@@ -30,6 +30,8 @@ model User {
   passwordHash String          @map("password_hash")
   createdAt    DateTime        @default(now()) @map("created_at") @db.Timestamptz
   suspendedAt  DateTime?       @map("suspended_at") @db.Timestamptz
+  emailVerifiedAt DateTime? @map("email_verified_at") @db.Timestamptz
+  sessions     Session[]
   creator      CreatorProfile?
   @@map("users")
 }
@@ -57,4 +59,16 @@ model Post {
   publishedAt DateTime?      @map("published_at") @db.Timestamptz
   @@index([creatorId],map:"posts_creator_id")
   @@map("posts")
+}
+
+model Session {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  user User @relation(fields:[userId], references:[id], onDelete:Cascade)
+  tokenDigest String @unique @map("token_digest")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  expiresAt DateTime @map("expires_at") @db.Timestamptz
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz
+  @@index([expiresAt], map:"sessions_expiration")
+  @@map("sessions")
 }

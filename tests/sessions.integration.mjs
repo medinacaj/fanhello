@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {createRequire} from 'node:module';
+import {randomUUID} from 'node:crypto';
+import {connectSessions} from '../apps/api/src/sessions.ts';
+import {createSessionProof} from '../packages/auth/src/credentials.ts';
+const require=createRequire(new URL('../apps/api/package.json',import.meta.url));
+const postgres=require('postgres');
+const url=process.env.CREATORHUB_TEST_DATABASE_URL;
+if(!url || !new URL(url).pathname.endsWith('_test')) throw new Error('Use a disposable database with name ending in _test');
+test('session proof requires verified account, persists safely and revokes only for owner',async(t)=>{
+ const sql=postgres(url);
+ const sessions=connectSessions(sql);
+ const a=randomUUID(), b=randomUUID();
+ t.after(async()=>{try{await sql`DELETE FROM users WHERE id=${a} OR id=${b}`;}finally{await sql.end();}});
+ await sql`INSERT INTO users (id,email,password_hash,email_verified_at) VALUES
+ (${a},${a+'@example.test'},'fixture',now()),(${b},${b+'@example.test'},'fixture',NULL)`;
+ assert.equal(await sessions.issue(b,createSessionProof()),false);
+ const p=createSessionProof();
+ assert.equal(await sessions.issue(a,p),true);
+ const [row]=await sql`SELECT token_digest AS digest FROM sessions WHERE user_id=${a}`;
+ assert.equal(row.digest,p.digest);
+ assert.notEqual(row.digest,p.token);
+ assert.equal((await sessions.lookup(p.token)).userId,a);
+ assert.equal(await sessions.lookup(createSessionProof().token),null);
+ assert.equal(await sessions.revoke(b,p.token),false);
+ assert.equal(await sessions.revoke(a,p.token),true);
+ assert.equal(await sessions.lookup(p.token),null);
+ assert.equal(await sessions.revoke(a,p.token),false);
+ const old=createSessionProof(new Date(Date.now()-8*86_400_000));
+ assert.equal(await sessions.issue(a,old),false);
+ const fresh=createSessionProof();
+ assert.equal(await sessions.issue(a,fresh),true);
+ await sql`UPDATE users SET suspended_at=now() WHERE id=${a}`;
+ assert.equal(await sessions.lookup(fresh.token),null);
+ assert.equal(await sessions.issue(a,createSessionProof()),false);
+});
