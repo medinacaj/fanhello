@@ -31,3 +31,13 @@ test('feed returns only the public contract and caps page size', async (t) => {
  assert.doesNotMatch(result.body,/private@example.test/);
  assert.equal((await app.inject({url:'/api/feed?limit=51'})).statusCode,400);
 });
+test('feed validates public discovery search and exact creator handles', async (t) => {
+ let received;
+ const app=await createApp({ready:async()=>true,listPublicPosts:async (...args)=>{received=args;return []}});
+ t.after(()=>app.close());
+ const response=await app.inject({url:'/api/feed?limit=5&q=%20boceto%20&creator=estudio_ficticio'});
+ assert.equal(response.statusCode,200);
+ assert.deepEqual(received,[5,{q:'boceto',creator:'estudio_ficticio'}]);
+ assert.equal((await app.inject({url:'/api/feed?creator=bad-handle'})).statusCode,400);
+ assert.equal((await app.inject({url:'/api/feed?q='+'a'.repeat(81)})).statusCode,400);
+});

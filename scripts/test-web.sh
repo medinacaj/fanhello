@@ -14,7 +14,7 @@ cleanup() {
 trap cleanup EXIT
 node apps/api/src/seed-e2e.ts
 DATABASE_URL="$CREATORHUB_TEST_DATABASE_URL" PORT=3301 node apps/api/src/server.ts >"$logs/api.log" 2>&1 & api=$!
-(cd apps/web; INTERNAL_API_ORIGIN=http://127.0.0.1:3301 exec ./node_modules/.bin/next start --hostname 127.0.0.1 --port 3300) >"$logs/web.log" 2>&1 & web=$!
+(cd apps/web; CREATORHUB_PUBLIC_PREVIEW=true INTERNAL_API_ORIGIN=http://127.0.0.1:3301 exec ./node_modules/.bin/next start --hostname 127.0.0.1 --port 3300) >"$logs/web.log" 2>&1 & web=$!
 waited=0
 until curl -fsS http://127.0.0.1:3301/api/health/ready >/dev/null 2>&1 && curl -fsS http://127.0.0.1:3300/ >/dev/null 2>&1; do
   waited=$((waited+1))
@@ -22,3 +22,4 @@ until curl -fsS http://127.0.0.1:3301/api/health/ready >/dev/null 2>&1 && curl -
   sleep 1
 done
 python tests/web.e2e.py
+python tests/home-design.e2e.py

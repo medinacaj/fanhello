@@ -26,6 +26,12 @@ test('PostgreSQL persists public posts and excludes premium, future, draft and s
  (${futureId},${creator},'Programado','No mostrar','PUBLIC','PUBLISHED',now()+interval '1 day'),
  (${draftId},${creator},'Borrador','No mostrar','PUBLIC','DRAFT',NULL),
  (${suspendedId},${suspendedCreator},'Suspendido','No mostrar','PUBLIC','PUBLISHED',now())`;
+ const handle='t_'+user.replaceAll('-','').slice(0,20);
+ const visibilityScope={creator:handle};
+ assert.deepEqual((await db.listPublicPosts(50,{...visibilityScope,q:'PÚBLICO'})).map(p=>p.id),[publicId]);
+ assert.equal((await db.listPublicPosts(50,{...visibilityScope,q:'No mostrar'})).length,0);
+ assert.equal((await db.listPublicPosts(50,{...visibilityScope,q:'%'})).length,0);
+ assert.equal((await db.listPublicPosts(50,{creator:'missing_creator_fixture'})).length,0);
  const matches=(await db.listPublicPosts(50)).filter(p=>[publicId,paidId,recentId,futureId,draftId,suspendedId].includes(p.id));
  assert.deepEqual(matches.map(p=>p.id),[recentId,publicId]);
  assert.ok(Date.parse(matches[0].publishedAt)>0);

@@ -2,9 +2,10 @@ import Fastify from 'fastify';
 import swagger from '@fastify/swagger';
 import {addAuthRoutes,type AuthRoutes} from './auth-routes.ts';
 export type FeedPost = {id:string; title:string; body:string; creator:string; publishedAt:string};
+export type PublicFeedFilters={q?:string;creator?:string};
 export type Repository = {
   ready(): Promise<boolean>;
-  listPublicPosts(limit:number): Promise<FeedPost[]>;
+  listPublicPosts(limit:number,filters?:PublicFeedFilters): Promise<FeedPost[]>;
 };
 const postSchema={type:'object',required:['id','title','body','creator','publishedAt'],additionalProperties:false,properties:{
   id:{type:'string'},title:{type:'string'},body:{type:'string'},creator:{type:'string'},publishedAt:{type:'string'}
@@ -27,13 +28,13 @@ export async function createApp(repository: Repository, logging=false,auth?:Auth
     try { if(await repository.ready()) return {status:'ready'}; } catch { /* DB may be offline */ }
     return reply.code(503).send({status:'unavailable'});
   });
-  app.get<{Querystring:{limit?:number}}>('/api/feed',{
+  app.get<{Querystring:PublicFeedFilters & {limit?:number}}>('/api/feed',{
     schema:{
-      querystring:{type:'object',properties:{limit:{type:'integer',minimum:1,maximum:50}},additionalProperties:false},
+      querystring:{type:'object',properties:{limit:{type:'integer',minimum:1,maximum:50},q:{type:'string',maxLength:80},creator:{type:'string',pattern:'^[a-z0-9_]{3,32}$'}},additionalProperties:false},
       response:{200:{type:'object',required:['items'],properties:{items:{type:'array',items:postSchema}}}}
     }
   },async (request,reply)=>{
-    try { return {items:await repository.listPublicPosts(request.query.limit ?? 20)}; }
+    try { return {items:await repository.listPublicPosts(request.query.limit ?? 20,{q:request.query.q?.trim() || undefined,creator:request.query.creator})}; }
     catch { return reply.code(503).send({error:'feed_unavailable'}); }
   });
   if(auth) await app.register(async instance=>addAuthRoutes(instance,auth),{prefix:'/api/auth'});

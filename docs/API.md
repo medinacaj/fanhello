@@ -8,7 +8,9 @@ El proxy sirve el frontend en / y Fastify en /api/*, mismo origen. GET /api/open
 | GET /api/health/ready | 200 si la base y el esquema inicial están disponibles, 503 si no |
 | GET /api/feed?limit=20 | Publicaciones públicas de creadores activos (1–50, por defecto 20); 400 con límite inválido, 503 si la consulta no puede completarse |
 
-El feed no devuelve correos, hashes, activos, borradores, programados, posts premium ni registros de creadores suspendidos. No hay API de escritura de publicaciones ni pagos en este corte.
+El feed no devuelve correos, hashes, activos, borradores, programados, posts premium ni registros de creadores suspendidos. Admite `q` (hasta 80 caracteres, coincidencia literal sin distinguir mayúsculas en título, texto o usuario) y `creator` (usuario exacto, 3–32 caracteres a-z, 0–9 o guion bajo). Ambos filtros se aplican antes del límite y siempre dentro de la visibilidad pública.
+
+La página `/explorar` permite buscar con un formulario GET. `/explorar/:creador` lista las últimas publicaciones públicas de un creador, no sus datos personales; devuelve 404 cuando no tiene publicaciones visibles.
 
 ## Cuentas opcionales
 Cuando la integración de cuentas está habilitada, `GET /api/auth/config` publica la
