@@ -95,8 +95,6 @@ body{background:radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--quiet
 .editorial-feed p{margin:.5rem 0 1rem;line-height:1.65}
 .editorial-feed .editorial-photo{width:100%;max-width:100%;height:auto}
 .editorial-quote{padding:clamp(1.2rem,4vw,2.2rem);border-radius:.9rem;background:var(--creator-tint);border-left:4px solid var(--creator-accent);color:var(--creator-accent);font-size:clamp(1.25rem,4vw,2rem);font-weight:830;letter-spacing:-.04em;line-height:1.25}
-.editorial-actions{margin:1rem 0 0;padding:.75rem 0 0;border-top:1px solid var(--line);font-size:.8rem}
-.editorial-actions a{font-weight:650}
 @media(max-width:26rem){.editorial-feed .editorial-topic{margin-left:3.45rem}.editorial-byline>div{min-width:0}.editorial-feed article{scroll-margin-top:6rem}}
 
 /* Profile navigation and image galleries. No simulated social interactions. */

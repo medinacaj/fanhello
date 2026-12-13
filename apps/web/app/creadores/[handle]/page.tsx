@@ -21,7 +21,6 @@ export default async function Page({params}:Params){
    <h3>{post.title}</h3><p>{post.caption}</p>
    {post.photo&&<Image className="editorial-photo" src={post.photo} width={post.photoWidth??224} height={post.photoHeight??121} alt={'Fotografía editorial de '+creator.name+' generada por IA'} unoptimized/>}
    {post.highlight&&<div className="editorial-quote">{post.highlight}</div>}
-   <footer className="editorial-actions"><a href={'/creadores/'+creator.handle+'#'+post.id}>Enlace a publicación</a></footer>
   </article>)}</div></section>
   <section id="acerca" className="profile-about" aria-labelledby="about-heading"><h2 id="about-heading">Acerca de {creator.name}</h2><p>{creator.bio}</p><p className="virtual-disclosure">Este perfil es un personaje virtual de FanHello, no una cuenta de una persona real. No admite cobros ni mensajes privados.</p><a href="/creadores">Descubrir otros creadores</a></section>
  </main>;
