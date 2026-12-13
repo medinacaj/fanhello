@@ -24,7 +24,9 @@ with sync_playwright() as engine:
         assert page.locator(".mobile-nav").count() == 0
         assert page.locator(".brand-symbol").count() == 0
         assert page.get_by_text("TU COMUNIDAD", exact=True).count() == 0
-        assert page.get_by_role("navigation", name="Principal").get_by_role("link", name="Inicio").is_visible()
+        nav = page.get_by_role("navigation", name="Principal")
+        assert nav.locator('a').all_text_contents() == ["Explorar", "Creadores", "Comunidad"]
+        assert page.locator('header a.brand').get_attribute("href") == "/"
         assert page.locator(".compose-entry").count() == 0
         assert page.get_by_text("Comparte algo con tu comunidad", exact=True).count() == 0
         portrait = page.get_by_role("img", name="Retrato de una creadora ficticia en su estudio")
@@ -64,7 +66,13 @@ with sync_playwright() as engine:
             assert profile.goto(origin+"/creadores/"+creator).ok
             posts=profile.locator(".editorial-feed article").count()
             photos=profile.locator(".editorial-feed .editorial-photo").count()
-            assert posts == 12 and photos == 7
+            assert (posts, photos) == ((13, 8) if creator == "selenia" else (12, 7))
+            cover = profile.locator(".virtual-profile-image img")
+            assert cover.get_attribute("src") == f"/creadores/portadas/{creator}-estudio.webp"
+            assert cover.evaluate("img => img.decode().then(() => img.naturalWidth === 960)")
+            assert profile.locator(f'.gallery-tile img[src="{cover.get_attribute("src")}"]').count() == 0
+            if creator == "selenia":
+                assert profile.locator('article#piscina img[src="/creadores/series/selenia-piscina.webp"]').count() == 1
             assert profile.locator(".creator-gallery-grid .gallery-tile").count()==photos
             assert profile.get_by_role("link",name=f"{posts} publicaciones",exact=True).count()==1
             profile.get_by_role("navigation",name="Secciones del perfil").get_by_role("link",name="Galería").click()
@@ -72,7 +80,7 @@ with sync_playwright() as engine:
             profile.locator(".gallery-tile").first.click()
             assert profile.url.endswith("#"+profile.locator(".editorial-feed article").first.get_attribute("id"))
             series = profile.locator(".gallery-tile:has(img[src^='/creadores/series/'])")
-            assert series.count() == 6
+            assert series.count() == photos
             for tile in series.all():
                 post = profile.locator(tile.get_attribute("href"))
                 thumbnail = tile.locator("img")
@@ -90,6 +98,9 @@ with sync_playwright() as engine:
             assert profile.locator(".editorial-feed").get_by_role("link",name="Enlace a publicación").count()==0
             assert profile.get_by_role("link",name="Iniciar sesión",exact=True).count()==1
             assert profile.get_by_role("navigation",name="Principal").locator('a[href="/ingresar"],a[href="/creador"],a[href="/membresia"]').count()==0
+            profile.locator('header a.brand').click()
+            profile.wait_for_url(origin+"/")
+            assert profile.get_by_role("heading", level=1, name="Inicio").is_visible()
             profile.close()
-    print("PASS perfiles editoriales: 12 publicaciones y 7 fotos por creador, móvil/escritorio, enlaces y separación")
+    print("PASS perfiles editoriales: portadas, piscina, fotos distintas y enlaces en móvil/escritorio")
     browser.close()

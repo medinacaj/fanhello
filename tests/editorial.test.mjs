@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
+import {createHash} from 'node:crypto';
 import {existsSync,readFileSync} from 'node:fs';
 import photoSeries from '../apps/web/app/creadores/photo-series.json' with {type:'json'};
 import {virtualCreators,findVirtualCreator,searchVirtualCreators} from '../apps/web/app/creadores/catalog.ts';
@@ -24,23 +25,35 @@ test('editorial profiles have distinct, complete and searchable posts',()=>{
  assert.equal(findVirtualCreator('inexistente'),undefined);
 });
 
-test('each creator has six new and distinct WebP photos wired to separate posts',()=>{
+test('covers and story photos are distinct, and Selenia has a separate pool story',()=>{
  const photos=new Set();
+ const digests=new Set();
+ function checkAsset(path){
+  const bytes=readFileSync(new URL('../apps/web/public'+path,import.meta.url));
+  const hash=createHash('sha256').update(bytes).digest('hex');
+  assert.ok(!digests.has(hash),'Duplicate photo bytes: '+path);
+  digests.add(hash);
+  assert.equal(bytes.toString('ascii',0,4),'RIFF');
+  assert.equal(bytes.toString('ascii',8,12),'WEBP');
+ }
  for(const creator of virtualCreators){
   const series=photoSeries[creator.handle];
-  assert.equal(series.length,6);
-  assert.equal(creator.posts.length,12);
-  assert.equal(creator.posts.filter(p=>p.photo).length,7);
+  const expectedCount=creator.handle==='selenia'?7:6;
+  assert.equal(series.length,expectedCount);
+  assert.equal(creator.posts.length,6+expectedCount);
+  assert.equal(creator.posts.filter(p=>p.photo).length,1+expectedCount);
+  assert.equal(creator.photo,'/creadores/portadas/'+creator.handle+'-estudio.webp');
+  checkAsset(creator.photo);
+  for(const p of creator.posts.filter(p=>p.photo)) checkAsset(p.photo);
   for(const expected of series){
    const post=creator.posts.find(p=>p.id===expected.id);
    assert.deepEqual(post,expected);
    assert.ok(post.photo.startsWith('/creadores/series/'+creator.handle+'-'));
    assert.ok(!photos.has(post.photo),post.photo);
    photos.add(post.photo);
-   const bytes=readFileSync(new URL('../apps/web/public'+post.photo,import.meta.url));
-   assert.equal(bytes.toString('ascii',0,4),'RIFF');
-   assert.equal(bytes.toString('ascii',8,12),'WEBP');
   }
  }
- assert.equal(photos.size,12);
+ assert.equal(photos.size,13);
+ assert.equal(digests.size,17);
+ assert.equal(findVirtualCreator('selenia').posts.find(p=>p.id==='piscina')?.photo,'/creadores/series/selenia-piscina.webp');
 });
