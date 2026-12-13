@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useState,type FormEvent} from 'react';
-export function VerificationForm({termsVersion,termsUrl}:{termsVersion:string;termsUrl:string|null}){
+export function VerificationForm({termsVersion,termsUrl,intent='fan'}:{termsVersion:string;termsUrl:string|null;intent?:'fan'|'creator'}){
  const [token,setToken]=useState('');
  const [ready,setReady]=useState(false);
  const [done,setDone]=useState(false);
@@ -10,7 +10,7 @@ export function VerificationForm({termsVersion,termsUrl}:{termsVersion:string;te
   const fragment=window.location.hash.slice(1);
   if(/^[A-Za-z0-9_-]{43}$/.test(fragment)){
    setToken(fragment);
-   window.history.replaceState(null,'',window.location.pathname);
+   window.history.replaceState(null,'',window.location.pathname+window.location.search);
   }
   setReady(true);
  },[]);
@@ -26,12 +26,12 @@ export function VerificationForm({termsVersion,termsUrl}:{termsVersion:string;te
   }catch{setError('No hay conexión. Inténtalo de nuevo.');}finally{setBusy(false);}
  }
  return <section className="account state" aria-label="Verificación de correo">
-  {done?<p>Tu correo está confirmado. <a href="/ingresar">Inicia sesión</a>.</p>:
+  {done?<p>Tu correo está confirmado. <a href={intent==='creator'?'/ingresar?tipo=creador':'/ingresar'}>Inicia sesión</a>. {intent==='creator'&&'Después podrás enviar tu solicitud de creador.'}</p>:
    ready&&token&&termsUrl?<form onSubmit={verify}>
     <label>Elige una contraseña de 12 caracteres o más<input required type="password" name="password" autoComplete="new-password" minLength={12} maxLength={256}/></label>
     <label className="check"><input type="checkbox" required/><span>Acepto los <a href={termsUrl}>términos de uso</a> ({termsVersion}).</span></label>
     <button disabled={busy}>{busy?'Confirmando…':'Confirmar correo'}</button>
-   </form>:<p>{!ready?'Preparando la verificación…':!termsUrl?'La verificación no está configurada.':<>Falta un enlace válido. <a href="/ingresar">Solicita otro</a>.</>}</p>}
+   </form>:<p>{!ready?'Preparando la verificación…':!termsUrl?'La verificación no está configurada.':<>Falta un enlace válido. <a href={intent==='creator'?'/registro?tipo=creador':'/registro'}>Solicita otro</a>.</>}</p>}
   <p role="alert">{error}</p>
  </section>;
 }

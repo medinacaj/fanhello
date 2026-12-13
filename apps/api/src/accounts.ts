@@ -4,7 +4,8 @@ import {createSessionProof,hashPassword,verifyPassword} from '@creatorhub/auth/c
 import {connectSessions} from './sessions.ts';
 import {connectRecovery} from './recovery.ts';
 import {connectVerification} from './verification.ts';
-export type VerificationMail={send(email:string,token:string):Promise<unknown>;sendReset(email:string,token:string):Promise<unknown>};
+export type RegistrationIntent='fan'|'creator';
+export type VerificationMail={send(email:string,token:string,intent?:RegistrationIntent):Promise<unknown>;sendReset(email:string,token:string):Promise<unknown>};
 type LoginRecord={id:string;password_hash:string;permitted:boolean};
 export async function connectAccounts(sql:Sql,mail:VerificationMail) {
  const sessions=connectSessions(sql);
@@ -12,14 +13,14 @@ export async function connectAccounts(sql:Sql,mail:VerificationMail) {
  const recovery=connectRecovery(sql);
  const dummy=await hashPassword(randomBytes(24).toString('base64url'));
  return {
-  async register(email:string):Promise<void> {
+  async register(email:string,intent:RegistrationIntent='fan'):Promise<void> {
    await sql`INSERT INTO users (email,password_hash) VALUES (${email},'!unverified')
      ON CONFLICT (email) DO NOTHING`;
    const [account]=await sql<{id:string}[]>`SELECT id::text FROM users WHERE email=${email}`;
    if(account) {
      const token=await verification.issue(account.id);
      if(token) {
-      try { await mail.send(email,token); }
+      try { await mail.send(email,token,intent); }
       catch { /* Preserve an indistinguishable response; a later registration request may resend. */ }
      }
    }
