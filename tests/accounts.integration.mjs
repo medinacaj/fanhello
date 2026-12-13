@@ -4,6 +4,7 @@ import {createRequire} from 'node:module';
 import {randomUUID} from 'node:crypto';
 import {createApp} from '../apps/api/src/app.ts';
 import {connectAccounts} from '../apps/api/src/accounts.ts';
+import {editorialAccessFromEnv} from '../apps/api/src/editorial-access.ts';
 const require=createRequire(new URL('../apps/api/package.json',import.meta.url));
 const postgres=require('postgres');
 const url=process.env.CREATORHUB_TEST_DATABASE_URL;
@@ -14,7 +15,13 @@ test('account flow verifies email before access, sets safe cookies, and revokes 
  const origin='https://creatorhub.example.test';
  const delivered=[];
  const account=await connectAccounts(sql,{send:async(to,token,intent)=>delivered.push({to,token,intent}),sendReset:async()=>{}});
- const app=await createApp({ready:async()=>true,listPublicPosts:async()=>[]},false,{account,origin,termsVersion:'test-v1'});
+ const editorialKey='selenia:paleta-editorial';
+ const body='An isolated test article, never used in the public catalog.';
+ let editorial=editorialAccessFromEnv(JSON.stringify({[editorialKey]:body}),undefined);
+ const app=await createApp({ready:async()=>true,listPublicPosts:async()=>[]},false,{
+  account,origin,termsVersion:'test-v1',editorial:{read:(id,key)=>editorial.read(id,key)}
+ });
+ const article='/api/auth/editorial/selenia/paleta-editorial';
  t.after(async()=>{await app.close();try{await sql`DELETE FROM users WHERE email=${email}`;}finally{await sql.end();}});
  const password='Long fictional trial passphrase 2026';
  const post=(path,payload,more={})=>app.inject({method:'POST',url:'/api/auth/'+path,headers:{origin,...more},payload});
@@ -42,6 +49,13 @@ test('account flow verifies email before access, sets safe cookies, and revokes 
  const who=await app.inject({url:'/api/auth/session',headers:{cookie}});
  assert.equal(who.statusCode,200);
  assert.equal(who.json().email,email);
+ assert.equal((await app.inject({url:article,headers:{cookie}})).statusCode,403);
+ editorial=editorialAccessFromEnv(JSON.stringify({[editorialKey]:body}),JSON.stringify({[who.json().id]:new Date(Date.now()+3600_000).toISOString()}));
+ const result=await app.inject({url:article,headers:{cookie}});
+ assert.equal(result.statusCode,200);
+ assert.equal(result.json().body,body);
+ assert.match(result.headers['cache-control'],/no-store/);
  assert.equal((await post('logout',{}, {cookie})).statusCode,204);
  assert.equal((await app.inject({url:'/api/auth/session',headers:{cookie}})).statusCode,401);
+ assert.equal((await app.inject({url:article,headers:{cookie}})).statusCode,401);
 });

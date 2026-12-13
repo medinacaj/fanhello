@@ -2,15 +2,16 @@ import type {FastifyInstance,FastifyRequest} from 'fastify';
 import rateLimit from '@fastify/rate-limit';
 import type {connectCommerce} from './commerce.ts';
 import type {connectStudio,ProfileInput,DraftInput,SandboxPrice} from './studio.ts';
+import type {EditorialAccess} from './editorial-access.ts';
 import type {connectPaypalMembership} from './paypal-membership.ts';
 import type {connectAccounts,RegistrationIntent} from './accounts.ts';
 
-export type AuthRoutes={account:Awaited<ReturnType<typeof connectAccounts>>;origin:string;termsVersion:string;termsUrl?:string;studio?:ReturnType<typeof connectStudio>;commerce?:ReturnType<typeof connectCommerce>;membership?:ReturnType<typeof connectPaypalMembership>};
+export type AuthRoutes={account:Awaited<ReturnType<typeof connectAccounts>>;origin:string;termsVersion:string;termsUrl?:string;studio?:ReturnType<typeof connectStudio>;commerce?:ReturnType<typeof connectCommerce>;membership?:ReturnType<typeof connectPaypalMembership>;editorial?:EditorialAccess};
 const WEEK_SECONDS=604800;
 const emailField={type:'string',minLength:3,maxLength:254,pattern:'^[A-Za-z0-9][A-Za-z0-9._+%-]{0,63}@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$'};
 const passwordField={type:'string',minLength:12,maxLength:512};
 function body(properties:Record<string,unknown>) {return {type:'object',additionalProperties:false,required:Object.keys(properties),properties};}
-export async function addAuthRoutes(app:FastifyInstance,{account,origin,termsVersion,termsUrl,studio,commerce,membership}:AuthRoutes) {
+export async function addAuthRoutes(app:FastifyInstance,{account,origin,termsVersion,termsUrl,studio,commerce,membership,editorial}:AuthRoutes) {
  const parsed=new URL(origin);
  const https=parsed.protocol==='https:';
  if(parsed.origin!==origin || (!https && !(parsed.protocol==='http:' && ['localhost','127.0.0.1','[::1]'].includes(parsed.hostname)))) throw new Error('Invalid authentication origin');
@@ -64,6 +65,21 @@ export async function addAuthRoutes(app:FastifyInstance,{account,origin,termsVer
   return reply.header('Set-Cookie',cookie('',0)).code(204).send();
  });
 
+ if(editorial){
+  app.get<{Params:{handle:string;id:string}}>('/editorial/:handle/:id',{
+   ...sensitive,
+   schema:{params:{type:'object',additionalProperties:false,required:['handle','id'],properties:{
+    handle:{type:'string',pattern:'^[a-z0-9-]{1,48}$'},id:{type:'string',pattern:'^[a-z0-9-]{1,80}$'}
+   }}}
+  },async(request,reply)=>{
+   reply.header('Vary','Cookie');
+   const user=await account.who(credential(request));
+   if(!user)return reply.code(401).send({error:'authentication_required'});
+   const body=editorial.read(user.id,request.params.handle+':'+request.params.id);
+   if(body===null)return reply.code(403).send({error:'editorial_access_required'});
+   return {body};
+  });
+ }
  if(membership){
   app.get('/membership',sensitive,async(request,reply)=>{
    const user=await account.who(credential(request));

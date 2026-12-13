@@ -5,6 +5,7 @@ import {connectCommerce} from './commerce.ts';
 import {createSandboxPaypal,connectPaypalMembership} from './paypal-membership.ts';
 import {connectStudio} from './studio.ts';
 import {connectAccounts} from './accounts.ts';
+import {editorialAccessFromEnv} from './editorial-access.ts';
 import type {AuthRoutes} from './auth-routes.ts';
 
 export async function configuredAuth(sql:Sql,env:NodeJS.ProcessEnv):Promise<AuthRoutes|undefined> {
@@ -48,5 +49,6 @@ export async function configuredAuth(sql:Sql,env:NodeJS.ProcessEnv):Promise<Auth
  const commerce=provider?connectCommerce(sql,provider,Number(env.SANDBOX_COMMISSION_BPS ?? 1250)):undefined;
  const paypal=createSandboxPaypal(env,{origin:origin.origin});
  const membership=paypal?connectPaypalMembership(sql,paypal):undefined;
- return {account,membership,origin:origin.origin,termsVersion:AUTH_TERMS_VERSION,termsUrl:terms.href,studio:connectStudio(sql),commerce};
+ const editorial=editorialAccessFromEnv(env.FANHELLO_EDITORIAL_CONTENT,env.FANHELLO_EDITORIAL_GRANTS);
+ return {account,membership,editorial,origin:origin.origin,termsVersion:AUTH_TERMS_VERSION,termsUrl:terms.href,studio:connectStudio(sql),commerce};
 }

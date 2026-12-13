@@ -40,7 +40,10 @@ test('covers and story photos are distinct, and Selenia has a separate pool stor
   const series=photoSeries[creator.handle];
   const expectedCount=creator.handle==='selenia'?7:6;
   assert.equal(series.length,expectedCount);
-  assert.equal(creator.posts.length,6+expectedCount);
+  assert.equal(creator.posts.length,7+expectedCount);
+  assert.equal(creator.posts.filter(p=>p.membersOnly).length,1);
+  const premium=creator.posts.find(p=>p.membersOnly);
+  assert.deepEqual(Object.keys(premium).sort(),['caption','id','membersOnly','title','topic']);
   assert.equal(creator.posts.filter(p=>p.photo).length,1+expectedCount);
   assert.equal(creator.photo,'/creadores/portadas/'+creator.handle+'-estudio.webp');
   checkAsset(creator.photo);

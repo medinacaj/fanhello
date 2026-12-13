@@ -1,5 +1,5 @@
 import photoSeries from './photo-series.json' with {type:'json'};
-export type EditorialPost={id:string;title:string;caption:string;topic:string;photo?:string;photoWidth?:number;photoHeight?:number;highlight?:string};
+export type EditorialPost={id:string;title:string;caption:string;topic:string;photo?:string;photoWidth?:number;photoHeight?:number;highlight?:string;membersOnly?:true};
 export type VirtualCreator={handle:string;name:string;category:string;bio:string;photo:string;topics:readonly string[];theme:'selenia'|'arge';posts:readonly EditorialPost[]};
 const baseCreators:readonly VirtualCreator[]=[
  {handle:'selenia',name:'Selenia',category:'Lifestyle · Moda · Fotografía',bio:'Una mirada creativa al estilo personal, la fotografía y los momentos cotidianos.',photo:'/creadores/portadas/selenia-estudio.webp',topics:['Lifestyle','Moda','Fotografía'],theme:'selenia',posts:[
@@ -19,6 +19,10 @@ const baseCreators:readonly VirtualCreator[]=[
   {id:'plan-semanal',title:'Organiza una semana activa',caption:'Planifica momentos realistas para moverte y deja espacio para el descanso. Si un día cambia tu agenda, ajusta el plan sin intentar compensarlo con un esfuerzo excesivo.',topic:'Bienestar',highlight:'Un ritmo que puedas mantener.'}
  ]}
 ];
-export const virtualCreators:readonly VirtualCreator[]=baseCreators.map(c=>({...c,posts:[...c.posts,...(photoSeries[c.theme] as readonly EditorialPost[])]}));
+const memberPreviews:Record<VirtualCreator['theme'],EditorialPost>={
+ selenia:{id:'paleta-editorial',title:'De la idea a la sesión',caption:'Un adelanto de cómo se prepara una sesión de fotos: el lugar, la luz y los detalles que le dan coherencia.',topic:'Fotografía',membersOnly:true},
+ arge:{id:'diario-ruta',title:'Diario de una ruta',caption:'Un adelanto del diario que acompaña una caminata: qué se prepara antes de salir y qué vale la pena anotar al volver.',topic:'Lifestyle',membersOnly:true},
+};
+export const virtualCreators:readonly VirtualCreator[]=baseCreators.map(c=>({...c,posts:[...c.posts.slice(0,2),memberPreviews[c.theme],...c.posts.slice(2),...(photoSeries[c.theme] as readonly EditorialPost[])]}));
 export function findVirtualCreator(handle:string){return virtualCreators.find(c=>c.handle===handle);}
 export function searchVirtualCreators(query=''){const q=query.trim().toLocaleLowerCase('es').replace(/^@/,'');return virtualCreators.filter(c=>!q||[c.name,c.handle,c.category,c.bio,...c.posts.flatMap(p=>[p.title,p.caption,p.topic,p.highlight??''])].join(' ').toLocaleLowerCase('es').includes(q));}
