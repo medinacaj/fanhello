@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "start": "next start",
-    "build": "next build",
+    "build": "node --test ../../tests/api.test.mjs && next build",
     "typecheck": "tsc --noEmit",
     "lint": "eslint app server"
   },

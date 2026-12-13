@@ -118,6 +118,17 @@ export async function addAuthRoutes(app:FastifyInstance,{account,origin,termsVer
    if(!profile)return reply.code(409).send({error:'profile_conflict'});
    return reply.code(201).send(profile);
   });
+  app.post<{Body:Pick<ProfileInput,'displayName'|'bio'>}>('/studio/profile/edit',{...sensitive,schema:{body:body({
+   displayName:{type:'string',minLength:1,maxLength:80},bio:{type:'string',maxLength:2000}
+  })}},async(request,reply)=>{
+   const user=await account.who(credential(request));
+   if(!user)return reply.code(401).send({error:'authentication_required'});
+   const displayName=request.body.displayName.trim(),bio=request.body.bio.trim();
+   if(!displayName)return reply.code(400).send({error:'invalid_profile'});
+   const profile=await studio.editProfile(user.id,{displayName,bio});
+   if(!profile)return reply.code(403).send({error:'creator_not_active'});
+   return profile;
+  });
   app.post<{Body:DraftInput}>('/studio/posts',{...sensitive,schema:{body:body({
    title:{type:'string',minLength:1,maxLength:180},body:{type:'string',minLength:1,maxLength:24000}
   })}},async(request,reply)=>{

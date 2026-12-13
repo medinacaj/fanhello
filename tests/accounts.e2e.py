@@ -96,6 +96,13 @@ with sync_playwright() as engine:
     staff.close()
     page.reload()
     page.get_by_text("Perfil aprobado para publicar.").wait_for()
+    page.get_by_label("Nombre público").fill("Estudio E2E actualizado")
+    page.get_by_label("Biografía").fill("Biografía editada por el titular")
+    page.get_by_role("button",name="Guardar perfil público").click()
+    page.get_by_text("Cambio guardado.").wait_for()
+    public = page.request.get(origin+"/api/creators/studio_e2e")
+    assert public.status == 200
+    assert public.json() == {"handle":"studio_e2e","displayName":"Estudio E2E actualizado","bio":"Biografía editada por el titular"}
     page.get_by_label("Título",exact=True).fill("Publicación de estudio E2E")
     page.get_by_label("Texto",exact=True).fill("Texto que solo aparece después de publicar")
     page.get_by_role("button",name="Guardar borrador",exact=True).click()
