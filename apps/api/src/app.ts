@@ -40,12 +40,10 @@ export async function createApp(repository: Repository, logging=false,auth?:Auth
     catch { return reply.code(503).send({error:'feed_unavailable'}); }
   });
   app.get<{Params:{handle:string}}>('/api/creators/:handle',{
-    schema:{params:{type:'object',required:['handle'],additionalProperties:false,properties:{handle:{type:'string',pattern:'^[a-z0-9_]{3,32} app.register(async instance=>addAuthRoutes(instance,auth),{prefix:'/api/auth'});
-  app.get('/api/openapi.json',async()=>app.swagger());
-  return app;
-}
-}}},
-      response:{200:{type:'object',required:['handle','displayName','bio'],additionalProperties:false,properties:{handle:{type:'string'},displayName:{type:'string'},bio:{type:'string'}}}}}
+    schema:{
+      params:{type:'object',required:['handle'],additionalProperties:false,properties:{handle:{type:'string',pattern:'^[a-z0-9_]{3,32}$'}}},
+      response:{200:{type:'object',required:['handle','displayName','bio'],additionalProperties:false,properties:{handle:{type:'string'},displayName:{type:'string'},bio:{type:'string'}}}}
+    }
   },async(request,reply)=>{
     try {
       const profile=await repository.publicCreator(request.params.handle);
