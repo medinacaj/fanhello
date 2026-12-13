@@ -2,7 +2,6 @@ import Image from 'next/image';
 import {publicPresentation} from '@creatorhub/api/presentation';
 import {loadPublicFeed} from '../server/public-feed';
 import {PublicPosts} from './public-posts';
-import {SocialIcon} from './social-nav';
 import {VirtualCreatorCards} from './creadores/creator-cards';
 
 export const dynamic='force-dynamic';
@@ -22,7 +21,6 @@ export default async function Home(){
    </section>
   </div>
   <aside className="social-right" aria-label="Descubrimiento y cuentas">
-   <section className="social-card join-card"><span className="join-icon"><SocialIcon name="people"/></span><h2>Tu comunidad empieza aquí</h2><p>Conoce FanHello y encuentra tu espacio.</p><a className="hero-cta" href="/registro">Crear cuenta</a><a className="join-login" href="/ingresar">Iniciar sesión</a></section>
    <section className="social-card creators-card"><div className="discover-heading"><h2>Creadores recientes</h2></div>
     {posts===null?<p role="status">No pudimos cargar los perfiles. <a href="/">Reintentar</a>.</p>:creators.length===0?<p>Aún no hay creadores con publicaciones públicas.</p>:<ul className="creator-list">{creators.map(creator=><li key={creator}><a className="creator-link" href={'/explorar/'+encodeURIComponent(creator)}><span className="story-avatar" aria-hidden="true">{creator.slice(0,1).toLocaleUpperCase('es')}</span><span><strong>@{creator}</strong><small>Ver perfil</small></span><span className="creator-arrow" aria-hidden="true">→</span></a></li>)}</ul>}
     <a className="more-link" href="/explorar">Explorar comunidad</a>

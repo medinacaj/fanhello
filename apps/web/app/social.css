@@ -36,7 +36,7 @@
 .social-search{max-width:none;margin:1rem 0;background:var(--panel);border:1px solid var(--line);padding:.9rem;border-radius:1rem}
 .social-search label{color:var(--ink)}
 .compose-entry{display:flex;align-items:center;gap:.8rem;border:1px solid var(--line);border-radius:1rem;padding:.95rem;background:var(--panel);margin-bottom:1.2rem}
-.compose-icon,.join-icon{display:grid;place-items:center;width:2.8rem;height:2.8rem;border-radius:1rem;flex:none;background:var(--teal-soft);color:var(--teal)}
+.compose-icon{display:grid;place-items:center;width:2.8rem;height:2.8rem;border-radius:1rem;flex:none;background:var(--teal-soft);color:var(--teal)}
 .compose-entry>div:nth-child(2){flex:1;min-width:0}
 .compose-entry h2{font-size:.95rem;margin:0;overflow-wrap:anywhere}
 .compose-entry p{font-size:.8rem;color:var(--muted);margin:.15rem 0 0}
@@ -46,10 +46,6 @@
 .social-card{border:1px solid var(--line);background:var(--panel);border-radius:1rem;padding:1rem;min-width:0;overflow-wrap:anywhere}
 .social-card h2{font-size:1.1rem;margin:.5rem 0;letter-spacing:-.025em}
 .social-card p{color:var(--muted);font-size:.87rem;margin:.5rem 0}
-.join-card{background:var(--teal-soft);border-color:transparent}
-.join-card .join-icon{background:var(--panel)}
-.join-card .hero-cta{display:flex;margin-top:1rem}
-.join-login{display:block;text-align:center;padding:.5rem;color:var(--teal);font-size:.86rem;font-weight:750}
 .creators-card .discover-heading{margin:0}
 .creators-card .creator-link{background:var(--blue-soft);color:var(--blue)}
 .topic-links{display:flex;flex-wrap:wrap;gap:.45rem;margin:.8rem 0}
@@ -104,7 +100,6 @@
 .virtual-card{padding:0;overflow:hidden;min-width:0;background:var(--panel);border-color:var(--line)}
 .virtual-photo{display:block;position:relative;overflow:hidden;background:var(--quiet)}
 .virtual-photo img{width:100%;height:auto;aspect-ratio:224/121;display:block;object-fit:cover}
-.virtual-tag{position:absolute;top:.55rem;left:.55rem;border-radius:.7rem;padding:.25rem .5rem;font-size:.69rem;font-weight:750;background:#211637e8;color:white}
 .virtual-card-body{padding:.9rem}
 .virtual-card-body h3{margin:0;font-size:1.3rem;letter-spacing:-.03em}
 .virtual-card-body h3 a{text-decoration:none;color:var(--ink)}
