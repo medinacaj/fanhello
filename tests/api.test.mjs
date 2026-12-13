@@ -41,3 +41,13 @@ test('feed validates public discovery search and exact creator handles', async (
  assert.equal((await app.inject({url:'/api/feed?creator=bad-handle'})).statusCode,400);
  assert.equal((await app.inject({url:'/api/feed?q='+'a'.repeat(81)})).statusCode,400);
 });
+
+test('clean presentation excludes fixture feed even on direct search and creator queries',async t=>{
+ const app=await createApp({ready:async()=>true,listPublicPosts:async()=>{throw new Error('Fixture repository must not be queried');}},false,undefined,true);
+ t.after(()=>app.close());
+ for(const url of ['/api/feed','/api/feed?q=boceto','/api/feed?creator=estudio_ficticio']){
+  const res=await app.inject({url});assert.equal(res.statusCode,200);assert.deepEqual(res.json(),{items:[]});
+ }
+ assert.equal((await app.inject({url:'/api/feed?limit=51'})).statusCode,400);
+ assert.equal((await app.inject({url:'/api/health/ready'})).statusCode,200);
+});

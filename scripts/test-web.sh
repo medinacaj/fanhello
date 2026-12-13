@@ -2,7 +2,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 : "${CREATORHUB_TEST_DATABASE_URL:?Requiere una base desechable *_test separada}"
-export NEXT_TELEMETRY_DISABLED=1
+export NEXT_TELEMETRY_DISABLED=1 CREATORHUB_PUBLIC_PREVIEW=true CREATORHUB_SHOW_FIXTURES=true
 logs="$(mktemp -d)"
 api= web=
 cleanup() {
