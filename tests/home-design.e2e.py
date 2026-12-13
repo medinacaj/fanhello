@@ -17,7 +17,8 @@ with sync_playwright() as engine:
         assert page.get_by_role("searchbox", name="Encuentra creadores y contenido").count() == 1
         page.keyboard.press("Tab")
         assert page.locator(":focus").inner_text() == "Saltar al contenido"
-        assert page.locator(".header-actions").get_by_role("link", name="Crear cuenta").count() == 1
+        assert page.locator(".header-actions").get_by_role("link", name="Crear cuenta").is_visible()
+        assert page.locator(".header-actions").get_by_role("link", name="Iniciar sesión").is_visible()
         assert page.locator(".compose-entry").count() == 0
         assert page.get_by_text("Comparte algo con tu comunidad", exact=True).count() == 0
         portrait = page.get_by_role("img", name="Retrato de una creadora ficticia en su estudio")
@@ -44,7 +45,7 @@ with sync_playwright() as engine:
     assert page.url.endswith("/explorar/"+handle)
     assert page.get_by_role("heading", level=1, name="@"+handle).is_visible()
     page.get_by_role("link", name="Volver a Explorar").click()
-    page.get_by_role("searchbox").fill("ningunresultado")
+    page.get_by_role("search", name="Buscar publicaciones").get_by_role("searchbox").fill("ningunresultado")
     page.get_by_role("search", name="Buscar publicaciones").get_by_role("button", name="Buscar").click()
     assert page.get_by_text("No encontramos publicaciones con ese término.").is_visible()
     page.get_by_role("link", name="Limpiar búsqueda").click()

@@ -26,7 +26,7 @@ export default async function Home(){
     <a className="more-link" href="/explorar">Explorar comunidad</a>
    </section>
    <section className="social-card topic-card"><h2>Descubre temas</h2><div className="topic-links">{['Arte','Música','Fitness','Moda','Fotografía','Lifestyle'].map(topic=><a key={topic} href={'/explorar?q='+encodeURIComponent(topic)}>{topic}</a>)}</div><p>Busca publicaciones relacionadas con tus intereses.</p></section>
-   <section className="social-card creator-card"><h2>¿Eres creador?</h2><p>Conoce tu espacio para publicar.</p><a href="/creador" className="welcome-secondary">Estudio de creación</a></section>
+   <section className="social-card creator-card"><h2>¿Eres creador?</h2><p>Conoce tu espacio para publicar.</p><a href="/registro?tipo=creador" className="welcome-secondary">Registrarme como creador</a></section>
   </aside>
  </main>;
 }

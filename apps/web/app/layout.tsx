@@ -13,7 +13,7 @@ export default function Layout({children}:{children:ReactNode}) {
  <header className="social-header"><div className="social-header-inner">
  <a className="brand" href="/"><span className="brand-symbol" aria-hidden="true">✦</span><span className="brand-name">Fan<strong>Hello</strong></span></a>
  <form action="/explorar" method="get" className="header-search" role="search" aria-label="Búsqueda global"><input aria-label="Buscar en FanHello" name="q" type="search" maxLength={80} placeholder="Busca creadores o publicaciones"/><button type="submit">Buscar</button></form>
- <div className="header-actions"><a href="/ingresar" className="header-login">Iniciar sesión</a><a href="/registro" className="hero-cta">Crear cuenta</a></div>
+ <nav className="header-actions" aria-label="Acceso a FanHello"><a href="/ingresar" className="header-login">Iniciar sesión</a><a href="/registro" className="hero-cta">Crear cuenta</a></nav>
  </div></header>
  <div className="social-shell"><SocialNav accounts={accounts}/><div className="social-content">
  {fixtures&&<aside className="preview-banner" role="note"><span className="preview-tag">Vista de prueba</span><span>Datos ficticios. Registro y pagos desactivados.</span></aside>}
