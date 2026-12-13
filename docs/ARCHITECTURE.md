@@ -1,5 +1,5 @@
 # Arquitectura
-RealFans es una aplicación de membresías de creadores desarrollada desde cero. No se importa un clon. El producto usa un monorepo pnpm/Turbo, Next.js (App Router) y Fastify con TypeScript. Fastify separa el API del frontend, expone esquemas REST y permite probar el contrato sin abrir puertos. PostgreSQL/Prisma es la fuente de verdad; las colas y los objetos son subsistemas independientes.
+FanHello es una aplicación de membresías de creadores desarrollada desde cero. No se importa un clon. El producto usa un monorepo pnpm/Turbo, Next.js (App Router) y Fastify con TypeScript. Fastify separa el API del frontend, expone esquemas REST y permite probar el contrato sin abrir puertos. PostgreSQL/Prisma es la fuente de verdad; las colas y los objetos son subsistemas independientes.
 
 ## Límites de confianza
 - Cliente → proxy → web/API. El navegador no decide roles, acceso a contenido ni estado de pago. Las escrituras deben usar sesión del servidor y defensa CSRF.
