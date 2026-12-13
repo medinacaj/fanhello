@@ -19,6 +19,10 @@ with sync_playwright() as engine:
         assert page.locator(":focus").inner_text() == "Saltar al contenido"
         assert page.locator(".header-actions").get_by_role("link", name="Crear cuenta").is_visible()
         assert page.locator(".header-actions").get_by_role("link", name="Iniciar sesión").is_visible()
+        assert page.locator(".mobile-nav").count() == 0
+        assert page.locator(".brand-symbol").count() == 0
+        assert page.get_by_text("TU COMUNIDAD", exact=True).count() == 0
+        assert page.get_by_role("navigation", name="Principal").get_by_role("link", name="Inicio").is_visible()
         assert page.locator(".compose-entry").count() == 0
         assert page.get_by_text("Comparte algo con tu comunidad", exact=True).count() == 0
         portrait = page.get_by_role("img", name="Retrato de una creadora ficticia en su estudio")

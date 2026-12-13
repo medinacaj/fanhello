@@ -11,9 +11,9 @@ export default async function Home(){
  const creators=[...new Set((posts??[]).map(post=>post.creator))];
  return <main id="main" className="social-home">
   <div className="social-feed-column">
-   <header className="feed-header"><p className="home-label">TU COMUNIDAD</p><h1>Inicio</h1><p>Descubre lo que comparten los creadores.</p></header>
+   <header className="feed-header"><h1>Inicio</h1><p>Descubre lo que comparten los creadores.</p></header>
    <div className="social-welcome"><div><p className="welcome-kicker">FANHELLO</p><h2>Conecta con quienes crean.</h2><p>Encuentra inspiración y descubre nuevas voces.</p><a href="/registro" className="welcome-join">Únete a FanHello</a></div>
-   {fixtures?<figure className="welcome-image"><Image src="/creadora-ugc.webp" width={920} height={690} alt="Retrato de una creadora ficticia en su estudio" unoptimized/><figcaption>Retrato generado · personaje ficticio</figcaption></figure>:<div className="social-art" aria-hidden="true"><span>✦</span><span>hello.</span></div>}</div>
+   {fixtures?<figure className="welcome-image"><Image src="/creadora-ugc.webp" width={920} height={690} alt="Retrato de una creadora ficticia en su estudio" unoptimized/><figcaption>Retrato generado · personaje ficticio</figcaption></figure>:<div className="social-art" aria-hidden="true"><span>hello.</span></div>}</div>
    <form className="public-search home-search social-search" action="/explorar" method="get" role="search" aria-label="Buscar publicaciones"><label htmlFor="home-search">Encuentra creadores y contenido</label><div><input id="home-search" type="search" name="q" maxLength={80} placeholder="Nombre, tema o publicación"/><button className="hero-cta" type="submit">Buscar</button></div></form>
    {!fixtures&&<VirtualCreatorCards/>}
    <section id="publicaciones" className="community-feed" aria-labelledby="feed-title" tabIndex={-1}><div className="discover-heading feed-title-row"><h2 id="feed-title">Publicaciones recientes</h2><a className="more-link" href="/explorar">Ver todo</a></div>
