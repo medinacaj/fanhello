@@ -59,6 +59,16 @@ export function Studio({sandbox}:{sandbox:boolean}){
    <p>{studio.profile.status==='ACTIVE'?'Perfil aprobado para publicar.':studio.profile.status==='DRAFT'?'Perfil pendiente de revisión.':'Tu perfil está suspendido; no puede publicar.'}</p>
   </section>}
   {studio.profile?.status==='ACTIVE'&&<section className="state account">
+   <h2>Editar perfil público</h2>
+   <p>Tu nombre de usuario permanece fijo para conservar los enlaces a tu perfil.</p>
+   <form key={studio.profile.displayName+'\u0000'+studio.profile.bio} onSubmit={e=>{e.preventDefault();void mutate('profile/edit',Object.fromEntries(new FormData(e.currentTarget)));}}>
+    <label>Nombre público<input name="displayName" defaultValue={studio.profile.displayName} maxLength={80} required/></label>
+    <label>Biografía<textarea name="bio" defaultValue={studio.profile.bio} maxLength={2000} rows={4}/></label>
+    <button disabled={busy}>Guardar perfil público</button>
+   </form>
+   <p><a href={'/explorar/'+encodeURIComponent(studio.profile.handle)}>Ver mi perfil público</a></p>
+  </section>}
+  {studio.profile?.status==='ACTIVE'&&<section className="state account">
    <h2>Nuevo borrador público</h2>
    <form onSubmit={e=>submit(e,'posts')}>
     <label>Título<input name="title" maxLength={180} required/></label>

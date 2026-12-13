@@ -19,6 +19,8 @@ test('verified owners onboard, staff approve, and only active owners publish the
  assert.equal(await store.request(unverified,profile),null);
  const requested=await store.request(a,profile);
  assert.equal(requested.status,'DRAFT');
+ assert.equal(await db.publicCreator(profile.handle),null);
+ assert.equal(await store.editProfile(a,{displayName:'Blocked',bio:''}),null);
  assert.equal(await store.request(b,profile),null);
  assert.equal(await store.review(b,requested.id,'ACTIVE'),false);
  await sql`INSERT INTO user_roles (user_id,role) VALUES (${staff},'MODERATOR')`;
@@ -40,6 +42,12 @@ test('verified owners onboard, staff approve, and only active owners publish the
  ]);
  assert.equal(reviewAttempts.filter(Boolean).length,1);
  assert.equal(await store.review(staff,requested.id,'ACTIVE'),false);
+ assert.equal(await store.editProfile(b,{displayName:'Intruder',bio:''}),null);
+ const edited=await store.editProfile(a,{displayName:'  Nombre editado  ',bio:' Nueva biografía '});
+ assert.equal(edited.displayName,'Nombre editado');
+ assert.equal(edited.handle,profile.handle);
+ assert.deepEqual(await db.publicCreator(profile.handle),{handle:profile.handle,displayName:'Nombre editado',bio:'Nueva biografía'});
+ assert.equal(await store.editProfile(a,{displayName:'   ',bio:''}),null);
  const posted=await store.draft(a,{title:'Studio public fixture',body:'Real stored content'});
  assert.equal(posted.status,'DRAFT');
  assert.equal(await store.publish(b,posted.id),false);
@@ -47,6 +55,8 @@ test('verified owners onboard, staff approve, and only active owners publish the
  assert.equal(await store.publish(a,posted.id),true);
  assert.equal((await db.listPublicPosts(50)).some(p=>p.id===posted.id),true);
  assert.equal(await store.review(staff,requested.id,'SUSPENDED'),true);
+ assert.equal(await store.editProfile(a,{displayName:'Blocked',bio:''}),null);
+ assert.equal(await db.publicCreator(profile.handle),null);
  assert.equal((await db.listPublicPosts(50)).some(p=>p.id===posted.id),false);
  const [audit]=await sql`SELECT count(*)::integer AS n FROM creator_review_log WHERE creator_id=${requested.id}`;
  assert.equal(audit.n,3);

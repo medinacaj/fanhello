@@ -41,3 +41,30 @@ test('feed validates public discovery search and exact creator handles', async (
  assert.equal((await app.inject({url:'/api/feed?creator=bad-handle'})).statusCode,400);
  assert.equal((await app.inject({url:'/api/feed?q='+'a'.repeat(81)})).statusCode,400);
 });
+
+test('public creator profile exposes only public fields and validates handles',async t=>{
+ const app=await createApp({ready:async()=>true,listPublicPosts:async()=>[],publicCreator:async handle=>handle==='test_creator'?{handle,displayName:'Name',bio:'Bio',email:'private@example.test'}:null});
+ t.after(()=>app.close());
+ const res=await app.inject({url:'/api/creators/test_creator'});
+ assert.equal(res.statusCode,200);
+ assert.deepEqual(res.json(),{handle:'test_creator',displayName:'Name',bio:'Bio'});
+ assert.equal((await app.inject({url:'/api/creators/missing'})).statusCode,404);
+ assert.equal((await app.inject({url:'/api/creators/bad-handle'})).statusCode,400);
+});
+test('profile editing binds session identity and validates origin and content',async t=>{
+ const calls=[];
+ const origin='https://example.test';
+ const app=await createApp({ready:async()=>true,listPublicPosts:async()=>[],publicCreator:async()=>null},false,{
+  origin,termsVersion:'v1',account:{who:async token=>token?{id:token}:null},
+  studio:{editProfile:async (id,input)=>{calls.push([id,input]);return id==='owner'?{handle:'owner',...input,status:'ACTIVE'}:null;}}
+ });
+ t.after(()=>app.close());
+ const post=(token,payload,from=origin)=>app.inject({method:'POST',url:'/api/auth/studio/profile/edit',headers:{origin:from,cookie:'__Host-creatorhub='+token},payload});
+ const data={displayName:'  Edited  ',bio:' Bio '};
+ assert.equal((await post('',data)).statusCode,401);
+ assert.equal((await post('owner',data,'https://wrong.test')).statusCode,403);
+ assert.equal((await post('owner',{...data,displayName:'   '})).statusCode,400);
+ assert.equal((await post('viewer',data)).statusCode,403);
+ assert.equal((await post('owner',data)).statusCode,200);
+ assert.deepEqual(calls,[['viewer',{displayName:'Edited',bio:'Bio'}],['owner',{displayName:'Edited',bio:'Bio'}]]);
+});
