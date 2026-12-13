@@ -18,7 +18,8 @@ with sync_playwright() as engine:
         page.keyboard.press("Tab")
         assert page.locator(":focus").inner_text() == "Saltar al contenido"
         assert page.locator(".header-actions").get_by_role("link", name="Crear cuenta").count() == 1
-        assert page.locator(".compose-entry").get_by_role("link", name="Crear").count() == 1
+        assert page.locator(".compose-entry").count() == 0
+        assert page.get_by_text("Comparte algo con tu comunidad", exact=True).count() == 0
         portrait = page.get_by_role("img", name="Retrato de una creadora ficticia en su estudio")
         assert portrait.count() == 1, "La portada no muestra un retrato UGC identificado"
         assert portrait.evaluate("(img) => img.complete && img.naturalWidth > 0")
