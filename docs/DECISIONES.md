@@ -13,3 +13,7 @@ El propietario seleccionó RealFan como marca definitiva, sustituyendo CreatorHu
 ## 2026-12-12 — [CONFIRMADO] RealFans sustituye RealFan
 
 El propietario corrigió el nombre a RealFans y pidió modificar el proyecto original, sin crear otro. Se renombró el mismo proyecto Vercel a `realfans`, conservando ID `prj_0NfmuGLZthsf7QRg2fcO4tZaMjBt`. La marca singular anterior queda sustituida. La asignación de `realfans.vercel.app` fue rechazada por Vercel (409, dominio perteneciente a otro equipo); se conserva `realfan.vercel.app` como dominio previamente verificado, no como elección definitiva de URL plural. No se creó otro proyecto. Vercel informa `live: false` y `latestDeployment: null`; no se han ejecutado pruebas ni despliegues. Pendiente unificar la marca en código y resolver URL plural; no se renombró el repositorio.
+
+## 2026-12-12 — [CONFIRMADO] Repositorio realfans
+
+El propietario actualizó el nombre del repositorio a `medinacaj/realfans`. GitHub confirma el mismo ID `1494381763`, visibilidad pública, rama `main` y permisos de escritura/administración. URL canónica: https://github.com/medinacaj/realfans. Sustituye las referencias anteriores a `creator-hub` y `fan-directo`. No se modificó código ni configuración de Vercel; la vinculación Git de Vercel y el despliegue permanecen pendientes de verificación.
