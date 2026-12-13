@@ -1,5 +1,5 @@
 import postgres from 'postgres';
-import type { FeedPost, Repository } from './app.ts';
+import type { FeedPost, PublicCreatorProfile, Repository } from './app.ts';
 export function connectDatabase(url:string): Repository & {close(): Promise<void>; sql:ReturnType<typeof postgres>} {
   const sql=postgres(url,{max:8,connect_timeout:4,idle_timeout:30});
   return {
@@ -9,6 +9,12 @@ export function connectDatabase(url:string): Repository & {close(): Promise<void
         to_regclass('public.posts') IS NOT NULL
         AND to_regclass('public.creator_profiles') IS NOT NULL AS healthy`;
       return Boolean(row?.healthy);
+    },
+    async publicCreator(handle) {
+      const [profile]=await sql<PublicCreatorProfile[]> `SELECT c.handle,c.display_name AS "displayName",c.bio
+        FROM creator_profiles c JOIN users u ON u.id=c.user_id
+        WHERE c.handle=${handle} AND c.status='ACTIVE' AND u.suspended_at IS NULL`;
+      return profile??null;
     },
     async listPublicPosts(limit,filters={}) {
       return sql<FeedPost[]>`SELECT p.id::text AS id,p.title,p.body,c.handle AS creator,

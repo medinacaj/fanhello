@@ -52,6 +52,18 @@ export function connectStudio(sql:Sql) {
     throw error;
    }
   },
+  async editProfile(userId:string,input:Pick<ProfileInput,'displayName'|'bio'>) {
+   const displayName=input.displayName.trim(),bio=input.bio.trim();
+   if(!uuid.test(userId)||!displayName||displayName.length>80||bio.length>2000)return null;
+   const [profile]=await sql<CreatorProfile[]> `WITH eligible AS (
+    SELECT c.id FROM creator_profiles c JOIN users u ON c.user_id=u.id
+    WHERE c.user_id=${userId} AND c.status='ACTIVE' AND u.email_verified_at IS NOT NULL
+    AND u.suspended_at IS NULL FOR UPDATE OF c,u
+   ) UPDATE creator_profiles c SET display_name=${displayName},bio=${bio}
+    FROM eligible e WHERE c.id=e.id
+    RETURNING c.id::text,c.handle,c.display_name AS "displayName",c.bio,c.status`;
+   return profile??null;
+  },
   async review(reviewerId:string,creatorId:string,decision:Decision,options:ReviewOptions={}):Promise<boolean> {
    const reason=options.reason?.trim()||null;
    if(!uuid.test(creatorId)||!uuid.test(reviewerId)||!['ACTIVE','SUSPENDED','REJECTED'].includes(decision)||

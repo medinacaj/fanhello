@@ -1,6 +1,8 @@
-name: Verify CreatorHub
+name: Verify FanHello
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
 permissions:
   contents: read
 jobs:
