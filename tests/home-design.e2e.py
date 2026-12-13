@@ -56,4 +56,18 @@ with sync_playwright() as engine:
     assert page.get_by_role("heading", name=expected).is_visible()
     assert page.goto(origin+"/explorar/creador_inexistente").status == 404
     print("PASS explorar, buscar, abrir archivo de creador, limpiar y 404")
+    for width in (320,1440):
+        for creator in ("selenia","arge"):
+            profile=browser.new_page(viewport={"width":width,"height":900})
+            assert profile.goto(origin+"/creadores/"+creator).ok
+            assert profile.locator(".editorial-feed article").count()==6
+            assert profile.locator(".editorial-feed .editorial-photo").count()==1
+            assert profile.get_by_role("link",name="6 publicaciones",exact=True).count()==1
+            assert profile.evaluate("document.documentElement.scrollWidth === innerWidth")
+            assert profile.locator(".virtual-disclosure").is_visible()
+            first=profile.locator(".editorial-feed article").first
+            first.get_by_role("link",name="Enlace a publicación").click()
+            assert "#" in profile.url
+            profile.close()
+    print("PASS perfiles editoriales: 6 publicaciones por creador, móvil/escritorio, enlaces y separación")
     browser.close()
