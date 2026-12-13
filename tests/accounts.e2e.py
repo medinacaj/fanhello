@@ -14,7 +14,7 @@ with sync_playwright() as engine:
     browser = engine.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"), args=["--no-sandbox"])
     page = browser.new_page(viewport={"width":390,"height":844},color_scheme="dark")
     assert page.goto(origin).ok
-    page.get_by_role("navigation",name="Navegación móvil").get_by_role("link",name="Crear").click()
+    page.get_by_role("navigation",name="Principal").get_by_role("link",name="Soy creador").click()
     page.get_by_role("heading",name="Solicita un perfil de creador").wait_for()
     page.get_by_role("link",name="Crear una cuenta",exact=True).click()
     assert page.url.endswith("/registro?tipo=creador")

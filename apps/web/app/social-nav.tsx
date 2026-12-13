@@ -22,4 +22,4 @@ export function SocialNav({accounts}:{accounts:boolean}){
   return <a key={l.href} href={l.href} aria-current={active?'page':undefined} className={active?'nav-active':undefined}><SocialIcon name={l.icon}/><span>{l.label}</span></a>;
  })}</nav><a className="rail-create" href="/registro"><SocialIcon name="person"/>Crear cuenta</a></aside>;
 }
-export function MobileNav(){const path=usePathname();const links:{href:string;label:string;icon:SymbolName}[]=[{href:'/',label:'Inicio',icon:'home'},{href:'/explorar',label:'Explorar',icon:'search'},{href:'/creador',label:'Crear',icon:'create'},{href:'/comunidad',label:'Comunidad',icon:'people'},{href:'/ingresar',label:'Cuenta',icon:'person'}];return <nav className="mobile-nav" aria-label="Navegación móvil">{links.map(l=><a key={l.href} href={l.href} aria-current={(l.href==='/'?path==='/':path===l.href||path.startsWith(l.href+'/'))?'page':undefined}><SocialIcon name={l.icon}/><span>{l.label}</span></a>)}</nav>;}
+
