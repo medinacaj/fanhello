@@ -11,14 +11,14 @@ with sync_playwright() as engine:
     for width, scheme in [(320, "light"), (390, "dark"), (768, "light"), (1440, "dark")]:
         page = browser.new_page(viewport={"width": width, "height": 900}, color_scheme=scheme, reduced_motion="reduce")
         assert page.goto(origin, wait_until="networkidle").ok
-        assert page.get_by_role("heading", level=1, name="Conecta con quienes crean.").count() == 1
+        assert page.get_by_role("heading", level=1, name="Inicio").count() == 1
         assert page.get_by_role("heading", name="Creadores recientes").is_visible()
         assert page.locator(".creator-list").get_by_role("link", name="@"+handle+" Ver perfil").count() == 1
         assert page.get_by_role("searchbox", name="Encuentra creadores y contenido").count() == 1
         page.keyboard.press("Tab")
         assert page.locator(":focus").inner_text() == "Saltar al contenido"
-        cta = page.get_by_role("link", name="Explorar publicaciones", exact=True)
-        assert cta.count() == 1, "Falta el acceso directo al feed en la portada"
+        assert page.locator(".header-actions").get_by_role("link", name="Crear cuenta").count() == 1
+        assert page.locator(".compose-entry").get_by_role("link", name="Crear").count() == 1
         portrait = page.get_by_role("img", name="Retrato de una creadora ficticia en su estudio")
         assert portrait.count() == 1, "La portada no muestra un retrato UGC identificado"
         assert portrait.evaluate("(img) => img.complete && img.naturalWidth > 0")
@@ -26,8 +26,6 @@ with sync_playwright() as engine:
         assert page.evaluate("document.documentElement.scrollWidth === innerWidth"), "Desbordamiento horizontal"
         assert page.get_by_role("note").get_by_text("Vista de prueba", exact=True).is_visible()
         assert not page.get_by_role("link", name="Mi cuenta").count()
-        cta.click()
-        assert page.url.endswith("#publicaciones")
         assert page.get_by_role("heading", name="Publicaciones recientes").is_visible()
         assert page.get_by_text(expected, exact=True).is_visible()
         assert "NO PUBLICAR: fixture premium" not in page.locator("body").inner_text()
@@ -37,7 +35,7 @@ with sync_playwright() as engine:
     page = browser.new_page(viewport={"width": 390, "height": 844})
     assert page.goto(origin).ok
     page.get_by_role("searchbox", name="Encuentra creadores y contenido").fill(term)
-    page.get_by_role("button", name="Buscar").click()
+    page.locator(".social-search").get_by_role("button", name="Buscar").click()
     assert "/explorar?q=" in page.url
     assert page.get_by_role("heading", name="Resultados").is_visible()
     assert page.get_by_role("heading", name=expected).is_visible()
@@ -46,7 +44,7 @@ with sync_playwright() as engine:
     assert page.get_by_role("heading", level=1, name="@"+handle).is_visible()
     page.get_by_role("link", name="Volver a Explorar").click()
     page.get_by_role("searchbox").fill("ningunresultado")
-    page.get_by_role("button", name="Buscar").click()
+    page.get_by_role("search", name="Buscar publicaciones").get_by_role("button", name="Buscar").click()
     assert page.get_by_text("No encontramos publicaciones con ese término.").is_visible()
     page.get_by_role("link", name="Limpiar búsqueda").click()
     assert page.get_by_role("heading", name=expected).is_visible()

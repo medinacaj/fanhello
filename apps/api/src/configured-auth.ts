@@ -33,13 +33,13 @@ export async function configuredAuth(sql:Sql,env:NodeJS.ProcessEnv):Promise<Auth
   async send(to,token) {
    const link=new URL('/verificar',origin);
    link.hash=token;
-   await transport.sendMail({from:AUTH_MAIL_FROM,to,subject:'Verifica tu cuenta de CreatorHub',
+   await transport.sendMail({from:AUTH_MAIL_FROM,to,subject:'Verifica tu cuenta de FanHello',
     text:`Abre este enlace para confirmar tu correo y elegir una contraseña. Caduca en 15 minutos. Si no solicitaste una cuenta, ignora este mensaje.\n\n${link.toString()}`});
   },
   async sendReset(to,token) {
    const link=new URL('/recuperar',origin);
    link.hash=token;
-   await transport.sendMail({from:AUTH_MAIL_FROM,to,subject:'Recupera tu cuenta de CreatorHub',
+   await transport.sendMail({from:AUTH_MAIL_FROM,to,subject:'Recupera tu cuenta de FanHello',
     text:`Abre este enlace para elegir una contraseña nueva. Caduca en 15 minutos. Si no solicitaste el cambio, ignora este mensaje.\n\n${link.toString()}`});
   }
  });
