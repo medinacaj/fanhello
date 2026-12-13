@@ -11,7 +11,10 @@ with sync_playwright() as engine:
     for width, scheme in [(320, "light"), (390, "dark"), (768, "light"), (1440, "dark")]:
         page = browser.new_page(viewport={"width": width, "height": 900}, color_scheme=scheme, reduced_motion="reduce")
         assert page.goto(origin, wait_until="networkidle").ok
-        assert page.get_by_role("heading", level=1).count() == 1
+        assert page.get_by_role("heading", level=1, name="Conecta con quienes crean.").count() == 1
+        assert page.get_by_role("heading", name="Creadores recientes").is_visible()
+        assert page.locator(".creator-list").get_by_role("link", name="@"+handle+" Ver perfil").count() == 1
+        assert page.get_by_role("searchbox", name="Encuentra creadores y contenido").count() == 1
         page.keyboard.press("Tab")
         assert page.locator(":focus").inner_text() == "Saltar al contenido"
         cta = page.get_by_role("link", name="Explorar publicaciones", exact=True)
@@ -33,10 +36,9 @@ with sync_playwright() as engine:
         page.close()
     page = browser.new_page(viewport={"width": 390, "height": 844})
     assert page.goto(origin).ok
-    page.get_by_role("navigation", name="Principal").get_by_role("link", name="Explorar").click()
-    assert page.url.endswith("/explorar")
-    page.get_by_role("searchbox").fill(term)
+    page.get_by_role("searchbox", name="Encuentra creadores y contenido").fill(term)
     page.get_by_role("button", name="Buscar").click()
+    assert "/explorar?q=" in page.url
     assert page.get_by_role("heading", name="Resultados").is_visible()
     assert page.get_by_role("heading", name=expected).is_visible()
     page.get_by_role("link", name="@"+handle).click()
