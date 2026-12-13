@@ -16,7 +16,7 @@ const paths:Record<SymbolName,ReactNode>={
 export function SocialIcon({name}:{name:SymbolName}){return <svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">{paths[name]}</svg>;}
 export function SocialNav({accounts}:{accounts:boolean}){
  const path=usePathname();
- const links:{href:string;label:string;icon:SymbolName}[]=[{href:'/',label:'Inicio',icon:'home'},{href:'/explorar',label:'Explorar',icon:'search'},{href:'/comunidad',label:'Comunidad',icon:'people'},{href:'/creador',label:'Soy creador',icon:'create'},{href:'/membresia',label:'Membresía',icon:'star'},{href:'/ingresar',label:accounts?'Mi cuenta':'Iniciar sesión',icon:'person'}];
+ const links:{href:string;label:string;icon:SymbolName}[]=[{href:'/',label:'Inicio',icon:'home'},{href:'/explorar',label:'Explorar',icon:'search'},{href:'/creadores',label:'Creadores',icon:'people'},{href:'/comunidad',label:'Comunidad',icon:'people'},{href:'/creador',label:'Soy creador',icon:'create'},{href:'/membresia',label:'Membresía',icon:'star'},{href:'/ingresar',label:accounts?'Mi cuenta':'Iniciar sesión',icon:'person'}];
  return <aside className="social-rail"><nav aria-label="Principal">{links.map(l=>{
   const active=l.href==='/'?path==='/':path===l.href||path.startsWith(l.href+'/');
   return <a key={l.href} href={l.href} aria-current={active?'page':undefined} className={active?'nav-active':undefined}><SocialIcon name={l.icon}/><span>{l.label}</span></a>;

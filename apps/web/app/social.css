@@ -98,3 +98,32 @@
  .header-actions .header-login,.header-actions .hero-cta{font-size:.72rem;padding:.42rem .52rem;min-height:2.75rem;white-space:nowrap}
 }
 @media(max-width:22rem){.header-actions{flex:1 1 100%;margin:0}.header-actions>a{flex:1}}
+
+.virtual-creators{margin:1.1rem 0 1.5rem}
+.virtual-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem}
+.virtual-card{padding:0;overflow:hidden;min-width:0;background:var(--panel);border-color:var(--line)}
+.virtual-photo{display:block;position:relative;overflow:hidden;background:var(--quiet)}
+.virtual-photo img{width:100%;height:auto;aspect-ratio:224/121;display:block;object-fit:cover}
+.virtual-tag{position:absolute;top:.55rem;left:.55rem;border-radius:.7rem;padding:.25rem .5rem;font-size:.69rem;font-weight:750;background:#211637e8;color:white}
+.virtual-card-body{padding:.9rem}
+.virtual-card-body h3{margin:0;font-size:1.3rem;letter-spacing:-.03em}
+.virtual-card-body h3 a{text-decoration:none;color:var(--ink)}
+.virtual-card-body p{font-size:.86rem;margin:.45rem 0;color:var(--muted)}
+.virtual-handle{color:var(--muted);font-size:.85rem;margin:.2rem 0}
+.virtual-card-body .virtual-category{color:var(--accent);font-weight:750;font-size:.78rem}
+.virtual-arge .virtual-category{color:var(--teal)}
+.virtual-link{display:block;border-radius:.65rem;padding:.6rem;margin-top:.8rem;text-align:center;background:var(--quiet);color:var(--accent);font-weight:750;font-size:.84rem;text-decoration:none}
+.virtual-arge .virtual-link{background:var(--teal-soft);color:var(--teal)}
+.virtual-profile-header{overflow:hidden;border:1px solid var(--line);border-radius:1.2rem;background:var(--panel)}
+.virtual-profile-image{background:var(--quiet);display:grid;place-items:center;padding:1rem}
+.virtual-profile-image img{display:block;width:100%;max-width:27rem;height:auto;border-radius:.8rem}
+.virtual-profile-info{padding:1.3rem}
+.virtual-profile-info h1{font-size:clamp(2rem,5vw,3rem);margin:.3rem 0;letter-spacing:-.05em}
+.virtual-profile-label{color:var(--accent);font-size:.72rem;font-weight:800;letter-spacing:.12em;margin:0}
+.virtual-arge .virtual-profile-label{color:var(--teal)}
+.virtual-profile-posts{margin-top:1.3rem}
+.virtual-editorial-post header{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.virtual-editorial-post header span{color:var(--muted);font-size:.75rem}
+.virtual-editorial-post img{display:block;width:100%;max-width:27rem;height:auto;border-radius:.8rem}
+.virtual-disclosure{color:var(--muted);font-size:.85rem}
+@media(max-width:26rem){.virtual-grid{grid-template-columns:minmax(0,1fr)}}
