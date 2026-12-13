@@ -10,9 +10,9 @@ export type Repository = {
 const postSchema={type:'object',required:['id','title','body','creator','publishedAt'],additionalProperties:false,properties:{
   id:{type:'string'},title:{type:'string'},body:{type:'string'},creator:{type:'string'},publishedAt:{type:'string'}
 }};
-export async function createApp(repository: Repository, logging=false,auth?:AuthRoutes) {
+export async function createApp(repository: Repository, logging=false,auth?:AuthRoutes,hidePreviewFeed=false) {
   const app=Fastify({logger:logging,bodyLimit:65_536,requestTimeout:15_000});
-  await app.register(swagger,{openapi:{info:{title:'CreatorHub API',version:'0.1.0'}}});
+  await app.register(swagger,{openapi:{info:{title:'FanHello API',version:'0.1.0'}}});
   app.setErrorHandler((error,request,reply)=>{
     const status=(error as {statusCode?:number}).statusCode ?? 500;
     if(status<500) return reply.code(status).send({error:'invalid_request'});
@@ -34,6 +34,7 @@ export async function createApp(repository: Repository, logging=false,auth?:Auth
       response:{200:{type:'object',required:['items'],properties:{items:{type:'array',items:postSchema}}}}
     }
   },async (request,reply)=>{
+    if(hidePreviewFeed)return {items:[]};
     try { return {items:await repository.listPublicPosts(request.query.limit ?? 20,{q:request.query.q?.trim() || undefined,creator:request.query.creator})}; }
     catch { return reply.code(503).send({error:'feed_unavailable'}); }
   });

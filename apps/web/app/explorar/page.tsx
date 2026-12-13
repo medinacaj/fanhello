@@ -3,7 +3,7 @@ import {loadPublicFeed} from '../../server/public-feed';
 import {PublicPosts} from '../public-posts';
 
 export const dynamic='force-dynamic';
-export const metadata:Metadata={title:'Explorar publicaciones | CreatorHub'};
+export const metadata:Metadata={title:'Explorar publicaciones | FanHello'};
 
 export default async function Explore({searchParams}:{searchParams:Promise<{q?:string|string[]}>}){
  const raw=(await searchParams).q;

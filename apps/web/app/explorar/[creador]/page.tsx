@@ -4,7 +4,7 @@ import {loadPublicFeed} from '../../../server/public-feed';
 import {PublicPosts} from '../../public-posts';
 
 export const dynamic='force-dynamic';
-export const metadata:Metadata={title:'Publicaciones de un creador | CreatorHub'};
+export const metadata:Metadata={title:'Publicaciones de un creador | FanHello'};
 
 export default async function CreatorArchive({params}:{params:Promise<{creador:string}>}){
  const {creador}=await params;
