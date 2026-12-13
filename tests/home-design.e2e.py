@@ -64,13 +64,26 @@ with sync_playwright() as engine:
             assert profile.goto(origin+"/creadores/"+creator).ok
             posts=profile.locator(".editorial-feed article").count()
             photos=profile.locator(".editorial-feed .editorial-photo").count()
-            assert posts>=6 and photos>=1
+            assert posts == 12 and photos == 7
             assert profile.locator(".creator-gallery-grid .gallery-tile").count()==photos
             assert profile.get_by_role("link",name=f"{posts} publicaciones",exact=True).count()==1
             profile.get_by_role("navigation",name="Secciones del perfil").get_by_role("link",name="Galería").click()
             assert profile.url.endswith("#galeria")
             profile.locator(".gallery-tile").first.click()
             assert profile.url.endswith("#"+profile.locator(".editorial-feed article").first.get_attribute("id"))
+            series = profile.locator(".gallery-tile:has(img[src^='/creadores/series/'])")
+            assert series.count() == 6
+            for tile in series.all():
+                post = profile.locator(tile.get_attribute("href"))
+                thumbnail = tile.locator("img")
+                full = post.locator("img.editorial-photo")
+                assert thumbnail.get_attribute("src") == full.get_attribute("src")
+                tile.scroll_into_view_if_needed()
+                assert thumbnail.evaluate("img => img.decode().then(() => img.naturalWidth > 0)")
+                tile.click()
+                assert profile.url.endswith(tile.get_attribute("href"))
+                full.scroll_into_view_if_needed()
+                assert full.evaluate("img => img.decode().then(() => img.naturalWidth > 0)")
             assert profile.evaluate("document.documentElement.scrollWidth === innerWidth")
             assert profile.locator(".virtual-disclosure").is_visible()
             assert profile.locator(".editorial-actions").count()==0
@@ -78,5 +91,5 @@ with sync_playwright() as engine:
             assert profile.get_by_role("link",name="Iniciar sesión",exact=True).count()==1
             assert profile.get_by_role("navigation",name="Principal").locator('a[href="/ingresar"],a[href="/creador"],a[href="/membresia"]').count()==0
             profile.close()
-    print("PASS perfiles editoriales: 6 publicaciones por creador, móvil/escritorio, enlaces y separación")
+    print("PASS perfiles editoriales: 12 publicaciones y 7 fotos por creador, móvil/escritorio, enlaces y separación")
     browser.close()

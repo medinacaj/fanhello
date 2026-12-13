@@ -1,4 +1,114 @@
 {
-  "selenia": [],
-  "arge": []
+  "selenia": [
+    {
+      "id": "fuerza-casa",
+      "title": "Rutina de fuerza en casa",
+      "topic": "Lifestyle",
+      "caption": "Una sesión de movimiento con pesas ligeras y atención a la técnica. Adapta el esfuerzo a tu nivel.",
+      "photo": "/creadores/series/selenia-fuerza-casa.webp",
+      "photoWidth": 235,
+      "photoHeight": 141
+    },
+    {
+      "id": "playa-relax",
+      "title": "Un día de playa y relax",
+      "topic": "Lifestyle",
+      "caption": "Una pausa junto al mar, con luz natural y una atmósfera veraniega.",
+      "photo": "/creadores/series/selenia-playa-relax.webp",
+      "photoWidth": 236,
+      "photoHeight": 141
+    },
+    {
+      "id": "basicos-invierno",
+      "title": "Mis básicos de invierno",
+      "topic": "Moda",
+      "caption": "Prendas cómodas, tejidos suaves y una taza caliente para los días frescos.",
+      "photo": "/creadores/series/selenia-basicos-invierno.webp",
+      "photoWidth": 230,
+      "photoHeight": 141
+    },
+    {
+      "id": "look-urbano",
+      "title": "Look urbano de temporada",
+      "topic": "Moda",
+      "caption": "Una chaqueta negra y accesorios discretos: una combinación urbana con personalidad.",
+      "photo": "/creadores/series/selenia-look-urbano.webp",
+      "photoWidth": 235,
+      "photoHeight": 140
+    },
+    {
+      "id": "smoothie",
+      "title": "Un smoothie para la pausa",
+      "topic": "Lifestyle",
+      "caption": "Una idea sencilla para preparar una bebida de frutas en casa, con los ingredientes que prefieras.",
+      "photo": "/creadores/series/selenia-smoothie.webp",
+      "photoWidth": 236,
+      "photoHeight": 140
+    },
+    {
+      "id": "bienestar",
+      "title": "Un momento de tranquilidad",
+      "topic": "Lifestyle",
+      "caption": "Un espacio tranquilo para respirar con calma y disfrutar una pausa en la rutina.",
+      "photo": "/creadores/series/selenia-bienestar.webp",
+      "photoWidth": 141,
+      "photoHeight": 140
+    }
+  ],
+  "arge": [
+    {
+      "id": "tren-superior",
+      "title": "Entrenamiento de tren superior",
+      "topic": "Fitness",
+      "caption": "Una sesión de fuerza moderada con mancuernas. Prioriza los movimientos controlados sobre el peso.",
+      "photo": "/creadores/series/arge-tren-superior.webp",
+      "photoWidth": 236,
+      "photoHeight": 141
+    },
+    {
+      "id": "trekking",
+      "title": "Trekking de fin de semana",
+      "topic": "Lifestyle",
+      "caption": "Una caminata al aire libre, con mochila, calzado cómodo y tiempo para disfrutar el paisaje.",
+      "photo": "/creadores/series/arge-trekking.webp",
+      "photoWidth": 236,
+      "photoHeight": 141
+    },
+    {
+      "id": "alimentacion",
+      "title": "Organizar las comidas de la semana",
+      "topic": "Bienestar",
+      "caption": "Combinar alimentos variados y preparar algunas comidas con anticipación ayuda a organizar los días ocupados.",
+      "photo": "/creadores/series/arge-alimentacion.webp",
+      "photoWidth": 233,
+      "photoHeight": 141
+    },
+    {
+      "id": "piscina",
+      "title": "Una pausa en la piscina",
+      "topic": "Bienestar",
+      "caption": "Descanso junto al agua, sin exigencias ni objetivos deportivos. También hay espacio para desconectar.",
+      "photo": "/creadores/series/arge-piscina.webp",
+      "photoWidth": 236,
+      "photoHeight": 154
+    },
+    {
+      "id": "running",
+      "title": "Running a tu propio ritmo",
+      "topic": "Fitness",
+      "caption": "Una salida al aire libre para moverse a una intensidad cómoda, adaptada al nivel de cada persona.",
+      "photo": "/creadores/series/arge-running.webp",
+      "photoWidth": 236,
+      "photoHeight": 154
+    },
+    {
+      "id": "productividad",
+      "title": "Productividad y hábitos",
+      "topic": "Lifestyle",
+      "caption": "Reservar un momento para ordenar las tareas y preparar la agenda permite disfrutar mejor el tiempo libre.",
+      "photo": "/creadores/series/arge-productividad.webp",
+      "photoWidth": 233,
+      "photoHeight": 123
+    }
+  ]
 }
