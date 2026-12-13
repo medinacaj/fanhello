@@ -5,6 +5,7 @@ import {SocialNav} from './social-nav';
 import './site.css';
 import './home.css';
 import './social.css';
+import './premium.css';
 const {preview,fixtures}=publicPresentation();
 const accounts=!preview&&process.env.CREATORHUB_SHOW_ACCOUNTS==='true';
 export const metadata:Metadata={robots:preview?{index:false,follow:false}:undefined,title:'FanHello | Comunidad de creadores',description:'Un lugar independiente para descubrir el trabajo de tus creadores.'};
