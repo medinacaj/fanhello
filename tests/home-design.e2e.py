@@ -60,9 +60,15 @@ with sync_playwright() as engine:
         for creator in ("selenia","arge"):
             profile=browser.new_page(viewport={"width":width,"height":900})
             assert profile.goto(origin+"/creadores/"+creator).ok
-            assert profile.locator(".editorial-feed article").count()==6
-            assert profile.locator(".editorial-feed .editorial-photo").count()==1
-            assert profile.get_by_role("link",name="6 publicaciones",exact=True).count()==1
+            posts=profile.locator(".editorial-feed article").count()
+            photos=profile.locator(".editorial-feed .editorial-photo").count()
+            assert posts>=6 and photos>=1
+            assert profile.locator(".creator-gallery-grid .gallery-tile").count()==photos
+            assert profile.get_by_role("link",name=f"{posts} publicaciones",exact=True).count()==1
+            profile.get_by_role("navigation",name="Secciones del perfil").get_by_role("link",name="Galería").click()
+            assert profile.url.endswith("#galeria")
+            profile.locator(".gallery-tile").first.click()
+            assert profile.url.endswith("#"+profile.locator(".editorial-feed article").first.get_attribute("id"))
             assert profile.evaluate("document.documentElement.scrollWidth === innerWidth")
             assert profile.locator(".virtual-disclosure").is_visible()
             first=profile.locator(".editorial-feed article").first

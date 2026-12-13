@@ -1,6 +1,7 @@
-export type EditorialPost={id:string;title:string;caption:string;topic:string;photo?:string;highlight?:string};
+import photoSeries from './photo-series.json' with {type:'json'};
+export type EditorialPost={id:string;title:string;caption:string;topic:string;photo?:string;photoWidth?:number;photoHeight?:number;highlight?:string};
 export type VirtualCreator={handle:string;name:string;category:string;bio:string;photo:string;topics:readonly string[];theme:'selenia'|'arge';posts:readonly EditorialPost[]};
-export const virtualCreators:readonly VirtualCreator[]=[
+const baseCreators:readonly VirtualCreator[]=[
  {handle:'selenia',name:'Selenia',category:'Lifestyle · Moda · Fotografía',bio:'Una mirada creativa al estilo personal, la fotografía y los momentos cotidianos.',photo:'/creadores/selenia.webp',topics:['Lifestyle','Moda','Fotografía'],theme:'selenia',posts:[
   {id:'luz-diferente',title:'Una luz diferente',caption:'Retrato editorial junto al mar, inspirado en los colores del atardecer.',topic:'Fotografía',photo:'/creadores/selenia.webp'},
   {id:'armario-esencial',title:'Tres básicos, muchas posibilidades',caption:'Una camisa blanca, un pantalón de corte recto y una chaqueta ligera. Cambiar los accesorios y las texturas transforma una misma combinación de día en una propuesta para la noche. El estilo también consiste en aprovechar lo que ya tienes.',topic:'Moda',highlight:'Menos piezas. Más combinaciones.'},
@@ -18,5 +19,6 @@ export const virtualCreators:readonly VirtualCreator[]=[
   {id:'plan-semanal',title:'Organiza una semana activa',caption:'Planifica momentos realistas para moverte y deja espacio para el descanso. Si un día cambia tu agenda, ajusta el plan sin intentar compensarlo con un esfuerzo excesivo.',topic:'Bienestar',highlight:'Un ritmo que puedas mantener.'}
  ]}
 ];
+export const virtualCreators:readonly VirtualCreator[]=baseCreators.map(c=>({...c,posts:[...c.posts,...(photoSeries[c.theme] as readonly EditorialPost[])]}));
 export function findVirtualCreator(handle:string){return virtualCreators.find(c=>c.handle===handle);}
 export function searchVirtualCreators(query=''){const q=query.trim().toLocaleLowerCase('es').replace(/^@/,'');return virtualCreators.filter(c=>!q||[c.name,c.handle,c.category,c.bio,...c.posts.flatMap(p=>[p.title,p.caption,p.topic,p.highlight??''])].join(' ').toLocaleLowerCase('es').includes(q));}
