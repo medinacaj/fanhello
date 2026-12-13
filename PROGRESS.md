@@ -99,3 +99,5 @@ Corte: 2026-12-12 UTC. **En construcción. No es una release ni un despliegue co
 
 ## Simplificación de cabecera y navegación móvil
 - Rama `fix/simplify-mobile-header`: elimina estrella decorativa de cabecera y banner, rótulo TU COMUNIDAD y navegación fija inferior. Para conservar acceso a secciones, reutiliza el menú principal como navegación superior horizontal desplazable en móvil; escritorio conserva menú lateral. Conserva registro e ingreso en cabecera. Ajusta contratos E2E. Sin cambios de backend ni datos; pendiente build y smoke HTTP.
+
+- PR #11 fusionado, merge SHA `9d9c8fa7402988e4f475f22898c7d620c8d55412`, SHA probado `85e1383b868224bc6b5b8144cf817363acab52de`, Vercel preview `dpl_7UMmtrMa5YDFLgEb3mr3n9tmtSYZ` READY. Build correcto. HTTP autorizado 200 en /, /creadores, /registro, /ingresar y /creador; sin TU COMUNIDAD, brand-symbol ni mobile-nav, con menú principal y accesos a cuentas. Alias canónico reasignado y portada verificada 200 con los cambios; rollback `dpl_BxcVbNANeAEaGdeMn7MQiQoaxSaH`. No se ejecutó CI ni navegador móvil; acceso anónimo no verificado. Sin cambios de datos, registro ni pagos. Retomar activación de registro y PR #3.
