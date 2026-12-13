@@ -1,4 +1,4 @@
-# Progreso de CreatorHub
+# Progreso de RealFans
 Corte: 2026-12-12 UTC. **En construcción. No es una release ni un despliegue comercial.**
 
 | Requisito | Implementación | Evidencia | Estado |
@@ -51,3 +51,8 @@ Corte: 2026-12-12 UTC. **En construcción. No es una release ni un despliegue co
 - Precio de prueba: 20,00 USD mensuales. El backend rechaza importe o moneda distintos en el plan asociado de PayPal Sandbox antes de abrir el pago. Verificado con el adaptador de prueba y 20 pruebas unitarias; no se configuró la cuenta PayPal del propietario ni se activaron cobros.
 
 - Moderación web: la cuenta del personal abre `/moderacion`, revisa solicitudes sin ver correos y guarda aprobaciones o rechazos motivados en una bitácora. El creador puede corregir y reenviar; una pestaña del revisor con una versión anterior no puede decidir sobre la nueva. Chromium móvil/escritorio verificó rol, rechazo, corrección, aprobación y publicación; 21 pruebas unitarias, 8 integraciones en PostgreSQL, 10 migraciones, lint, typecheck y build pasaron. No se desplegó ni se habilitaron pagos. Siguiente: perfiles públicos editables y almacenamiento privado de multimedia con autorización por activo; sigue pendiente la moderación de publicaciones y verificación de identidad.
+
+## 2026-12-12 — Identidad RealFans
+- Repositorio canónico `medinacaj/realfans`, Vercel `realfans` (mismo ID de proyecto). En esta rama se actualizan marca de cabecera, pie y metadatos globales, README y arquitectura. Se mantienen identificadores internos `@creatorhub/*`, variables CREATORHUB_* y nombres de base para preservar compatibilidad.
+- Vercel devuelve una compilación histórica READY de Fan Directo, sin Git source ni proyecto enlazado en el contexto de Git. El dominio plural exacto pertenece a otro equipo; no se puede reclamar. No se crea otro proyecto ni se desactiva protección.
+- Pruebas de este cambio no ejecutadas; revisar PR y ejecutar CI/build antes de integrar. Pendiente conectar GitHub desde ajustes Git del proyecto existente, revisar referencias no cubiertas por búsqueda, retirar alias sobrantes y verificar despliegue con base aislada.

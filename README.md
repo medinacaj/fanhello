@@ -1,5 +1,5 @@
-# CreatorHub
-Plataforma autohospedable de membresías para creadores, en construcción en fan-directo. El estado actual no es una release ni un servicio desplegado. Consulta [PROGRESS.md](PROGRESS.md).
+# RealFans
+Plataforma autohospedable de membresías para creadores, en construcción en [medinacaj/realfans](https://github.com/medinacaj/realfans). El estado actual no es una release ni un servicio comercial verificado. Consulta [PROGRESS.md](PROGRESS.md).
 
 ## Inicio local con Docker
 Requiere Docker con Compose y OpenSSL. El proxy solo escucha en loopback. No lo uses como configuración de producción.
