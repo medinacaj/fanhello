@@ -20,7 +20,7 @@ with sync_playwright() as engine:
         assert page.locator(".header-actions").get_by_role("link", name="Crear cuenta").is_visible()
         assert page.locator(".header-actions").get_by_role("link", name="Iniciar sesión").is_visible()
         assert page.get_by_role("link", name="Iniciar sesión", exact=True).count() == 1
-        assert page.get_by_role("navigation", name="Principal").locator('a[href="/ingresar"]').count() == 0
+        assert page.get_by_role("navigation", name="Principal").locator('a[href="/ingresar"],a[href="/creador"],a[href="/membresia"]').count() == 0
         assert page.locator(".mobile-nav").count() == 0
         assert page.locator(".brand-symbol").count() == 0
         assert page.get_by_text("TU COMUNIDAD", exact=True).count() == 0
@@ -76,7 +76,7 @@ with sync_playwright() as engine:
             assert profile.locator(".editorial-actions").count()==0
             assert profile.locator(".editorial-feed").get_by_role("link",name="Enlace a publicación").count()==0
             assert profile.get_by_role("link",name="Iniciar sesión",exact=True).count()==1
-            assert profile.get_by_role("navigation",name="Principal").locator('a[href="/ingresar"]').count()==0
+            assert profile.get_by_role("navigation",name="Principal").locator('a[href="/ingresar"],a[href="/creador"],a[href="/membresia"]').count()==0
             profile.close()
     print("PASS perfiles editoriales: 6 publicaciones por creador, móvil/escritorio, enlaces y separación")
     browser.close()

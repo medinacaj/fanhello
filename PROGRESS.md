@@ -124,3 +124,5 @@ Corte: 2026-12-12 UTC. **En construcción. No es una release ni un despliegue co
 
 ## Eliminar navegación redundante
 - Rama `fix/remove-redundant-profile-links`: a solicitud del propietario se elimina el enlace a la propia publicación en el pie de cada entrada editorial y el acceso duplicado a inicio de sesión del menú principal. Se conserva el acceso de cabecera, los enlaces útiles desde galería y los identificadores permanentes de publicaciones. Se limpian estilos huérfanos y se añaden regresiones E2E de unicidad. Sin cambios de autenticación, cuentas, contenido, datos ni pagos. Pendiente CI y despliegue.
+
+- Ampliación solicitada por propietario: se eliminan también «Soy creador» y «Membresía» del menú principal; se conservan las rutas y acceso contextual de cuenta autenticada, así como registro diferenciado. Menú principal: Inicio, Explorar, Creadores y Comunidad. E2E de alta de creador usa el enlace contextual de portada; se comprueba ausencia de los tres accesos redundantes. Pendiente CI del nuevo SHA.
