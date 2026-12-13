@@ -3,7 +3,7 @@ import rateLimit from '@fastify/rate-limit';
 import type {connectCommerce} from './commerce.ts';
 import type {connectStudio,ProfileInput,DraftInput,SandboxPrice} from './studio.ts';
 import type {connectPaypalMembership} from './paypal-membership.ts';
-import type {connectAccounts} from './accounts.ts';
+import type {connectAccounts,RegistrationIntent} from './accounts.ts';
 
 export type AuthRoutes={account:Awaited<ReturnType<typeof connectAccounts>>;origin:string;termsVersion:string;termsUrl?:string;studio?:ReturnType<typeof connectStudio>;commerce?:ReturnType<typeof connectCommerce>;membership?:ReturnType<typeof connectPaypalMembership>};
 const WEEK_SECONDS=604800;
@@ -28,8 +28,8 @@ export async function addAuthRoutes(app:FastifyInstance,{account,origin,termsVer
  });
  const sensitive={config:{rateLimit:{max:8,timeWindow:'1 minute'}}};
  app.get('/config',async()=>({termsVersion,termsUrl:termsUrl ?? null,sandbox:Boolean(commerce),paypalSandbox:Boolean(membership)}));
- app.post<{Body:{email:string}}>('/register',{...sensitive,schema:{body:body({email:emailField})}},async(request,reply)=>{
-  await account.register(request.body.email.toLowerCase());
+ app.post<{Body:{email:string;intent?:RegistrationIntent}}>('/register',{...sensitive,schema:{body:{type:'object',additionalProperties:false,required:['email'],properties:{email:emailField,intent:{type:'string',enum:['fan','creator']}}}}},async(request,reply)=>{
+  await account.register(request.body.email.toLowerCase(),request.body.intent??'fan');
   return reply.code(202).send({status:'accepted'});
  });
  app.post<{Body:{token:string;password:string;termsVersion:string}}>('/verify',{...sensitive,schema:{body:body({

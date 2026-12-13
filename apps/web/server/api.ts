@@ -1,3 +1,4 @@
+import {publicPresentation} from '@creatorhub/api/presentation';
 import {createApp} from '@creatorhub/api/app';
 import {connectDatabase} from '@creatorhub/api/database';
 import {configuredAuth} from '@creatorhub/api/configured-auth';
@@ -13,7 +14,7 @@ async function start(){
  const db=connectDatabase(url);
  try{
   const auth=await configuredAuth(db.sql,process.env);
-  const server=await createApp(db,false,auth);
+  const server=await createApp(db,false,auth,publicPresentation().restricted);
   server.addHook('onClose',()=>db.close());
   return server;
  }catch(error){await db.close();throw error;}

@@ -41,7 +41,7 @@ export function Studio({sandbox}:{sandbox:boolean}){
  if(state==='login')return <section className="state account">
    <h2>Solicita un perfil de creador</h2>
    <ol><li>Crea tu cuenta y confirma tu correo.</li><li>Completa tu perfil de creador.</li><li>Espera la revisión antes de publicar.</li></ol>
-   <p><a href="/registro">Crear una cuenta</a> o <a href="/ingresar">iniciar sesión</a> si ya tienes una.</p>
+   <p><a href="/registro?tipo=creador">Crear una cuenta</a> o <a href="/ingresar?tipo=creador">iniciar sesión</a> si ya tienes una.</p>
  </section>;
  if(state==='error'||!studio)return <p role="status">No pudimos cargar el estudio. <button onClick={refresh}>Reintentar</button></p>;
  return <>

@@ -42,6 +42,16 @@ test('feed validates public discovery search and exact creator handles', async (
  assert.equal((await app.inject({url:'/api/feed?q='+'a'.repeat(81)})).statusCode,400);
 });
 
+test('clean presentation excludes fixture feed even on direct search and creator queries',async t=>{
+ const app=await createApp({ready:async()=>true,listPublicPosts:async()=>{throw new Error('Fixture repository must not be queried');}},false,undefined,true);
+ t.after(()=>app.close());
+ for(const url of ['/api/feed','/api/feed?q=boceto','/api/feed?creator=estudio_ficticio']){
+  const res=await app.inject({url});assert.equal(res.statusCode,200);assert.deepEqual(res.json(),{items:[]});
+ }
+ assert.equal((await app.inject({url:'/api/feed?limit=51'})).statusCode,400);
+ assert.equal((await app.inject({url:'/api/health/ready'})).statusCode,200);
+});
+
 test('public creator profile exposes only public fields and validates handles',async t=>{
  const app=await createApp({ready:async()=>true,listPublicPosts:async()=>[],publicCreator:async handle=>handle==='test_creator'?{handle,displayName:'Name',bio:'Bio',email:'private@example.test'}:null});
  t.after(()=>app.close());
@@ -67,4 +77,11 @@ test('profile editing binds session identity and validates origin and content',a
  assert.equal((await post('viewer',data)).statusCode,403);
  assert.equal((await post('owner',data)).statusCode,200);
  assert.deepEqual(calls,[['viewer',{displayName:'Edited',bio:'Bio'}],['owner',{displayName:'Edited',bio:'Bio'}]]);
+});
+
+test('restricted presentation never queries private fixture profiles',async t=>{
+ const app=await createApp({ready:async()=>true,listPublicPosts:async()=>[],publicCreator:async()=>{throw new Error('must not query fixture');}},false,undefined,true);
+ t.after(()=>app.close());
+ assert.equal((await app.inject({url:'/api/creators/estudio_ficticio'})).statusCode,404);
+ assert.equal((await app.inject({url:'/api/creators/bad-handle'})).statusCode,400);
 });

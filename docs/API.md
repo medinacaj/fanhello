@@ -10,7 +10,7 @@ El proxy sirve el frontend en / y Fastify en /api/*, mismo origen. GET /api/open
 
 El feed no devuelve correos, hashes, activos, borradores, programados, posts premium ni registros de creadores suspendidos. Admite `q` (hasta 80 caracteres, coincidencia literal sin distinguir mayúsculas en título, texto o usuario) y `creator` (usuario exacto, 3–32 caracteres a-z, 0–9 o guion bajo). Ambos filtros se aplican antes del límite y siempre dentro de la visibilidad pública.
 
-La página `/explorar` permite buscar con un formulario GET. `GET /api/creators/:handle` devuelve exclusivamente usuario, nombre público y biografía de un creador activo cuyo titular no está suspendido. Devuelve 404 si no es visible y 503 si la base falla. `/explorar/:creador` muestra también perfiles activos sin publicaciones.
+La página `/explorar` permite buscar con un formulario GET. `GET /api/creators/:handle` devuelve exclusivamente usuario, nombre público y biografía de un creador activo cuyo titular no está suspendido; devuelve 404 si no existe o si los perfiles están ocultos por la presentación restringida. `/explorar/:creador` también muestra perfiles activos sin publicaciones. El catálogo editorial virtual se mantiene separado en `/creadores`.
 
 ## Cuentas opcionales
 Cuando la integración de cuentas está habilitada, `GET /api/auth/config` publica la
@@ -31,7 +31,7 @@ las sesiones existentes. Ambos rechazan orígenes ajenos y limitan los intentos.
 guarda un borrador público de texto; `POST /api/auth/studio/posts/:id/publish` lo
 publica si la cuenta es titular y el perfil está activo. Un perfil rechazado puede corregirse y volver a enviar su solicitud sin hacerse visible.
 
-`POST /api/auth/studio/profile/edit` modifica nombre público y biografía del titular activo y verificado; conserva usuario, estado y permisos. Requiere sesión, origen permitido y limitación de intentos. No permite cambiar el usuario público.
+`POST /api/auth/studio/profile/edit` modifica exclusivamente nombre público y biografía del titular activo y verificado; exige sesión y origen permitido, conserva el handle y no cambia roles ni aprobación.
 
 ## Revisión de creadores
 `GET /api/auth/moderation/creators` muestra hasta 50 perfiles pendientes sin correos ni datos de cuenta. `POST /api/auth/moderation/creators/:id/review` recibe `decision` (`ACTIVE` o `REJECTED`), `reason` (obligatorio para rechazar) y la `version` de la solicitud obtenida de la cola. Ambas rutas requieren una sesión verificada y rol de moderación, administración o superadministración. El servidor impide la autorrevisión y responde 409 ante una solicitud modificada o ya resuelta. Cada revisión exitosa escribe una entrada en la bitácora. La interfaz es `/moderacion`; también se conserva la CLI para operaciones de personal.

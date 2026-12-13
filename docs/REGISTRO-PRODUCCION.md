@@ -1,6 +1,6 @@
-# Registro comercial de CreatorHub
+# Registro comercial de FanHello
 
-El visitante entra por `/registro`; tras confirmar el correo, aceptar los términos y elegir contraseña usa `/ingresar`. La misma cuenta permite hacer la solicitud en `/creador`. La revisión autoriza publicación; no certifica identidad, edad ni consentimiento. El código de correo caduca y no llega en la URL al servidor. La demo no acepta cuentas, incluso si se activa su variable por error. Una base marcada como demo tampoco admite cuentas.
+El visitante entra por `/registro` y elige usuario/fan o creador (`/registro?tipo=creador`); la intención de creador se transmite en la solicitud y el enlace de correo, y se conserva en el acceso posterior. No concede roles ni evita la aprobación del perfil. tras confirmar el correo, aceptar los términos y elegir contraseña usa `/ingresar`. La misma cuenta permite hacer la solicitud en `/creador`. La revisión autoriza publicación; no certifica identidad, edad ni consentimiento. El código de correo caduca y no llega en la URL al servidor. La demo no acepta cuentas, incluso si se activa su variable por error. Una base marcada como demo tampoco admite cuentas.
 
 ## Conectar una instancia real
 
