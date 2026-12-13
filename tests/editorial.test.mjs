@@ -74,3 +74,13 @@ test('creator cards link from the photo and the username without repeating the p
  assert.match(source, /<a href=\{profileHref\} className="virtual-photo"/);
  assert.match(source, /<a href=\{profileHref\} className="creator-identity-link">\s*<h3>\{c\.name\}<\/h3>\s*<p className="virtual-handle">@\{c\.handle\}<\/p>/);
 });
+
+test('only the full creator directory omits the link to itself', () => {
+ const app = file => readFileSync(new URL('../apps/web/app/'+file, import.meta.url), 'utf8');
+ const cards = app('creadores/creator-cards.tsx');
+ assert.match(cards, /showDirectoryLink\s*=\s*true/);
+ assert.match(cards, /\{showDirectoryLink\s*&&\s*<a[^>]*href="\/creadores"[^>]*>Ver todos<\/a>\}/);
+ assert.match(app('creadores/page.tsx'), /<VirtualCreatorCards showDirectoryLink=\{false\}\s*\/>/);
+ assert.doesNotMatch(app('explorar/page.tsx'), /showDirectoryLink/);
+ assert.doesNotMatch(app('page.tsx'), /showDirectoryLink/);
+});
