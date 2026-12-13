@@ -1,3 +1,4 @@
+import * as fsForCards from "node:fs";
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {createHash} from 'node:crypto';
@@ -65,4 +66,11 @@ test('covers and story photos are distinct, and Selenia has a separate pool stor
  assert.equal(photos.size,13);
  assert.equal(digests.size,25);
  assert.equal(findVirtualCreator('selenia').posts.find(p=>p.id==='piscina')?.photo,'/creadores/series/selenia-piscina.webp');
+});
+
+test('creator cards link from the photo and the username without repeating the profile button', () => {
+ const source = fsForCards.readFileSync(new URL('../apps/web/app/creadores/creator-cards.tsx', import.meta.url), 'utf8');
+ assert.doesNotMatch(source, /Ver perfil de|className="virtual-link"/);
+ assert.match(source, /<a href=\{profileHref\} className="virtual-photo"/);
+ assert.match(source, /<a href=\{profileHref\} className="creator-identity-link">\s*<h3>\{c\.name\}<\/h3>\s*<p className="virtual-handle">@\{c\.handle\}<\/p>/);
 });
