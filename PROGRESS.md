@@ -1,4 +1,4 @@
-# Progreso de RealFans
+# Progreso de FanHello
 Corte: 2026-12-12 UTC. **En construcción. No es una release ni un despliegue comercial.**
 
 | Requisito | Implementación | Evidencia | Estado |
@@ -63,3 +63,6 @@ Corte: 2026-12-12 UTC. **En construcción. No es una release ni un despliegue co
 - Repositorio original renombrado a `medinacaj/fanhello`; mismo ID. Proyecto original Vercel renombrado a `fanhello`; dominio `fanhello.vercel.app` verificado y asignado. Cambios de cabecera, pie, título y documentación, preservando identificadores técnicos. Rama `fix/fanhello-brand`; pendiente build/preview y verificación de dominio servido, no habilitar pagos ni registro. Conexión Git automática y retirada de alias anteriores requieren comprobación.
 
 - PR #2 fusionado sin conflictos (merge SHA `648e4dc4d68d9f7969e8b31d412fb2cde7d4f5a1`). Preview Vercel `dpl_Gu17UGPKkw9wEbNWCsFtLWis9YGh` READY, SHA probado `dc55445ec517bf0172b4dabd73c9c8acf59ae29a`. Build correcto; GET /, /explorar, /explorar/estudio_ficticio y /api/health/ready devolvieron HTTP 200; HTML FanHello, datos ficticios y noindex comprobados. Alias canónico `fanhello.vercel.app` reasignado al preview comprobado del mismo proyecto (anterior dpl_FmnLBDeks1FebmJJ5sys2PyYsVqX), verificado HTTP 200 con marca FanHello y aviso de prueba mediante acceso autorizado. No equivale a verificación anónima ni a release comercial; no se modificaron permisos, base ni cobros. GitHub Actions sin ejecuciones; suites integrales no ejecutadas. Mantener los nombres internos técnicos; pendiente conexión Git automática, limpieza de dominios alternativos y validación marcaria INAPI. Siguiente tarea de producto: perfiles editables y multimedia privada, conforme al progreso anterior.
+
+## Portada FanHello — descubrimiento
+- Rama `feat/home-discovery`: rediseño visible de `/`, buscador conectado a `/explorar`, sección de creadores deducida de publicaciones públicas reales del feed (sin cifras inventadas), feed y enlaces de perfil existentes. CSS responsive y casos E2E añadidos. Mantiene aviso de prueba, noindex, cuentas y pagos desactivados. No toca base ni depende del PR #3 de edición de perfiles. Pendiente validar build, HTML y navegador; integrar y reasignar alias de prueba solo si procede.
