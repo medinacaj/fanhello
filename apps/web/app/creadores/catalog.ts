@@ -19,10 +19,30 @@ const baseCreators:readonly VirtualCreator[]=[
   {id:'plan-semanal',title:'Organiza una semana activa',caption:'Planifica momentos realistas para moverte y deja espacio para el descanso. Si un día cambia tu agenda, ajusta el plan sin intentar compensarlo con un esfuerzo excesivo.',topic:'Bienestar',highlight:'Un ritmo que puedas mantener.'}
  ]}
 ];
-const memberPreviews:Record<VirtualCreator['theme'],EditorialPost>={
- selenia:{id:'paleta-editorial',title:'De la idea a la sesión',caption:'Un adelanto de cómo se prepara una sesión de fotos: el lugar, la luz y los detalles que le dan coherencia.',topic:'Fotografía',membersOnly:true},
- arge:{id:'diario-ruta',title:'Diario de una ruta',caption:'Un adelanto del diario que acompaña una caminata: qué se prepara antes de salir y qué vale la pena anotar al volver.',topic:'Lifestyle',membersOnly:true},
+const memberPreviews:Record<VirtualCreator['theme'],readonly EditorialPost[]>={
+ selenia:[
+  {id:'paleta-editorial',title:'De la idea a la sesión',caption:'Un adelanto de cómo se prepara una sesión de fotos: el lugar, la luz y los detalles que le dan coherencia.',topic:'Fotografía',membersOnly:true},
+  {id:'cuaderno-de-color',title:'Notas de mi cuaderno de color',caption:'Qué cambia cuando una paleta que funciona en papel pasa por la luz de la cámara.',topic:'Moda',membersOnly:true},
+  {id:'luz-de-ventana',title:'Dos pruebas con luz de ventana',caption:'La misma silla, dos posiciones y una forma de comparar la luz sin cambiar el encuadre.',topic:'Fotografía',membersOnly:true},
+  {id:'secuencia-de-edicion',title:'Cómo elijo las fotos de una serie',caption:'Tres imágenes para empezar una selección y un criterio para decidir qué se queda fuera.',topic:'Fotografía',membersOnly:true},
+ ],
+ arge:[
+  {id:'diario-ruta',title:'Diario de una ruta',caption:'Un adelanto del diario que acompaña una caminata: qué se prepara antes de salir y qué vale la pena anotar al volver.',topic:'Lifestyle',membersOnly:true},
+  {id:'cuaderno-de-entreno',title:'Apuntes después de entrenar',caption:'Qué anoto al final de una sesión para que la siguiente empiece con una idea clara.',topic:'Fitness',membersOnly:true},
+  {id:'equipo-ligero',title:'Antes de cerrar la mochila',caption:'Una lista breve para distinguir lo que necesito de lo que llevo por costumbre.',topic:'Lifestyle',membersOnly:true},
+  {id:'plan-de-fin-de-semana',title:'Un plan que admite cambios',caption:'Mi página del viernes: lo que quiero hacer, cómo prepararlo y qué haré si cambia el día.',topic:'Lifestyle',membersOnly:true},
+ ],
 };
-export const virtualCreators:readonly VirtualCreator[]=baseCreators.map(c=>({...c,posts:[...c.posts.slice(0,2),memberPreviews[c.theme],...c.posts.slice(2),...(photoSeries[c.theme] as readonly EditorialPost[])]}));
+const OPEN_POSTS_PER_MEMBER_POST=3;
+export const virtualCreators:readonly VirtualCreator[]=baseCreators.map(c=>{
+ const open=[...c.posts,...(photoSeries[c.theme] as readonly EditorialPost[])];
+ const exclusive=memberPreviews[c.theme];
+ const posts=open.flatMap((post,index)=>{
+  const count=index+1;
+  const next=count%OPEN_POSTS_PER_MEMBER_POST===0?exclusive[count/OPEN_POSTS_PER_MEMBER_POST-1]:undefined;
+  return next?[post,next]:[post];
+ });
+ return {...c,posts};
+});
 export function findVirtualCreator(handle:string){return virtualCreators.find(c=>c.handle===handle);}
 export function searchVirtualCreators(query=''){const q=query.trim().toLocaleLowerCase('es').replace(/^@/,'');return virtualCreators.filter(c=>!q||[c.name,c.handle,c.category,c.bio,...c.posts.flatMap(p=>[p.title,p.caption,p.topic,p.highlight??''])].join(' ').toLocaleLowerCase('es').includes(q));}

@@ -46,3 +46,14 @@ test('the private route denies anonymous and unauthorized requests and cannot be
  t.after(()=>publicApp.close());
  assert.equal((await publicApp.inject({url})).statusCode,404);
 });
+
+test('additional private series extend but cannot overwrite original content',()=>{
+ const original=JSON.stringify({[key]:body});
+ const newKey='selenia:luz-de-ventana';
+ const addition=JSON.stringify({[key]:'Duplicate must not replace original',[newKey]:'Fixture chapter two'});
+ const grants=JSON.stringify({[accountId]:date(time+2000)});
+ const access=editorialAccessFromEnv([original,undefined,addition],grants,()=>time);
+ assert.equal(access.read(accountId,key),body);
+ assert.equal(access.read(accountId,newKey),'Fixture chapter two');
+ assert.equal(access.read(otherId,newKey),null);
+});

@@ -66,7 +66,7 @@ with sync_playwright() as engine:
             assert profile.goto(origin+"/creadores/"+creator).ok
             posts=profile.locator(".editorial-feed article").count()
             photos=profile.locator(".editorial-feed .editorial-photo").count()
-            assert (posts, photos) == ((14, 8) if creator == "selenia" else (13, 7))
+            assert (posts, photos) == ((17, 8) if creator == "selenia" else (16, 7))
             cover = profile.locator(".virtual-profile-image img")
             assert cover.get_attribute("src") == f"/creadores/portadas/{creator}-estudio.webp"
             assert cover.evaluate("img => img.decode().then(() => img.naturalWidth === 960)")
@@ -95,10 +95,12 @@ with sync_playwright() as engine:
             assert profile.evaluate("document.documentElement.scrollWidth === innerWidth")
             assert profile.locator(".virtual-disclosure").is_visible()
             locked = profile.locator(".virtual-editorial-post").filter(has_text="Solo suscriptores")
-            assert locked.count() == 1
+            assert locked.count() == 4
+            public_cards = profile.locator("article.virtual-editorial-post")
+            assert [i+1 for i,post in enumerate(public_cards.all()) if post.get_by_text("Solo suscriptores", exact=True).count()] == [4, 8, 12, 16]
             assert locked.locator("img.editorial-photo").count() == 0
-            locked.get_by_role("button", name="Comprobar acceso").click()
-            locked.get_by_text("Las suscripciones todavía no están disponibles.", exact=False).wait_for()
+            locked.first.get_by_role("button", name="Comprobar acceso").click()
+            locked.first.get_by_text("Las suscripciones todavía no están disponibles.", exact=False).wait_for()
             assert profile.locator(".editorial-actions").count()==0
             assert profile.locator(".editorial-feed").get_by_role("link",name="Enlace a publicación").count()==0
             assert profile.get_by_role("link",name="Iniciar sesión",exact=True).count()==1

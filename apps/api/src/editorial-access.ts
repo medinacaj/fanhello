@@ -12,11 +12,14 @@ function pairs(raw:string|undefined,maxLength:number):[string,unknown][] {
  }catch{return [];}
 }
 
-export function editorialAccessFromEnv(content:string|undefined,grants:string|undefined,clock:()=>number=Date.now):EditorialAccess{
+export function editorialAccessFromEnv(content:string|undefined|readonly (string|undefined)[],grants:string|undefined,clock:()=>number=Date.now):EditorialAccess{
  const posts=new Map<string,string>();
  const expiry=new Map<string,number>();
- for(const [key,value] of pairs(content,65_536))
-  if(postKeyPattern.test(key)&&typeof value==='string'&&value.trim()&&value.length<=12_000)posts.set(key,value.trim());
+ const batches=typeof content==='string'?[content]:content??[];
+ for(const batch of batches){
+  for(const [key,value] of pairs(batch,65_536))
+   if(!posts.has(key)&&postKeyPattern.test(key)&&typeof value==='string'&&value.trim()&&value.length<=12_000)posts.set(key,value.trim());
+ }
  for(const [id,value] of pairs(grants,32_768)){
   if(!userIdPattern.test(id)||typeof value!=='string'||!utcIsoPattern.test(value))continue;
   const timestamp=Date.parse(value);
