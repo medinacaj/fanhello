@@ -30,8 +30,9 @@ export async function configuredAuth(sql:Sql,env:NodeJS.ProcessEnv):Promise<Auth
   logger:false,debug:false,connectionTimeout:6000,greetingTimeout:6000,socketTimeout:10000
  });
  const account=await connectAccounts(sql,{
-  async send(to,token) {
+  async send(to,token,intent) {
    const link=new URL('/verificar',origin);
+   if(intent==='creator')link.searchParams.set('tipo','creador');
    link.hash=token;
    await transport.sendMail({from:AUTH_MAIL_FROM,to,subject:'Verifica tu cuenta de FanHello',
     text:`Abre este enlace para confirmar tu correo y elegir una contraseña. Caduca en 15 minutos. Si no solicitaste una cuenta, ignora este mensaje.\n\n${link.toString()}`});

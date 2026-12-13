@@ -14,10 +14,10 @@ with sync_playwright() as engine:
     browser = engine.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"), args=["--no-sandbox"])
     page = browser.new_page(viewport={"width":390,"height":844},color_scheme="dark")
     assert page.goto(origin).ok
-    page.get_by_role("navigation",name="Principal").get_by_role("link",name="Soy creador").click()
+    page.get_by_role("navigation",name="Navegación móvil").get_by_role("link",name="Crear").click()
     page.get_by_role("heading",name="Solicita un perfil de creador").wait_for()
     page.get_by_role("link",name="Crear una cuenta",exact=True).click()
-    assert page.url.endswith("/registro")
+    assert page.url.endswith("/registro?tipo=creador")
     page.get_by_role("heading",name="Crea tu cuenta",exact=True).wait_for()
     page.get_by_label("Correo electrónico").fill(address)
     page.get_by_role("button",name="Enviar enlace de verificación").click()
@@ -25,7 +25,7 @@ with sync_playwright() as engine:
     assert mail.is_file()
     message = BytesParser(policy=policy.default).parsebytes(mail.read_bytes())
     assert address in message["To"]
-    verify = re.search(re.escape(origin) + r"/verificar#[A-Za-z0-9_-]{43}", message.get_content()).group(0)
+    verify = re.search(re.escape(origin) + r"/verificar\?tipo=creador#[A-Za-z0-9_-]{43}", message.get_content()).group(0)
     assert page.goto(verify).ok
     page.get_by_label("Elige una contraseña").fill(password)
     page.get_by_role("checkbox").check()
@@ -33,6 +33,7 @@ with sync_playwright() as engine:
     page.get_by_text("Tu correo está confirmado.").wait_for()
     assert "#" not in page.url
     page.get_by_role("link",name="Inicia sesión").click()
+    assert page.url.endswith("/ingresar?tipo=creador")
     page.get_by_label("Correo electrónico").fill(address)
     page.get_by_label("Contraseña").fill(password)
     page.get_by_role("button",name="Entrar").click()
