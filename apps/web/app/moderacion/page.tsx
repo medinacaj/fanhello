@@ -3,7 +3,7 @@ import {getAccountConfig} from '../account-config';
 import {CreatorReviewQueue} from './review-queue';
 
 export const dynamic='force-dynamic';
-export const metadata:Metadata={title:'Revisión de creadores | CreatorHub',robots:{index:false,follow:false}};
+export const metadata:Metadata={title:'Revisión de creadores | FanHello',robots:{index:false,follow:false}};
 
 export default async function Moderation(){
  await getAccountConfig();
