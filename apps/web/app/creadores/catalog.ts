@@ -1,5 +1,5 @@
 import photoSeries from './photo-series.json' with {type:'json'};
-export type EditorialPost={id:string;title:string;caption:string;topic:string;photo?:string;photoWidth?:number;photoHeight?:number;highlight?:string;membersOnly?:true};
+export type EditorialPost={id:string;title:string;caption:string;topic:string;photo?:string;photoWidth?:number;photoHeight?:number;highlight?:string;membersOnly?:true;memberPreviewPhoto?:string};
 export type VirtualCreator={handle:string;name:string;category:string;bio:string;photo:string;topics:readonly string[];theme:'selenia'|'arge';posts:readonly EditorialPost[]};
 const baseCreators:readonly VirtualCreator[]=[
  {handle:'selenia',name:'Selenia',category:'Lifestyle · Moda · Fotografía',bio:'Una mirada creativa al estilo personal, la fotografía y los momentos cotidianos.',photo:'/creadores/portadas/selenia-estudio.webp',topics:['Lifestyle','Moda','Fotografía'],theme:'selenia',posts:[
@@ -40,7 +40,7 @@ export const virtualCreators:readonly VirtualCreator[]=baseCreators.map(c=>{
  const posts=open.flatMap((post,index)=>{
   const count=index+1;
   const next=count%OPEN_POSTS_PER_MEMBER_POST===0?exclusive[count/OPEN_POSTS_PER_MEMBER_POST-1]:undefined;
-  return next?[post,next]:[post];
+  return next?[post,{...next,memberPreviewPhoto:`/creadores/adelantos/${c.handle}-${next.id}.webp`}]:[post];
  });
  return {...c,posts};
 });

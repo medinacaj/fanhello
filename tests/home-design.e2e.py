@@ -94,11 +94,20 @@ with sync_playwright() as engine:
                 assert full.evaluate("img => img.decode().then(() => img.naturalWidth > 0)")
             assert profile.evaluate("document.documentElement.scrollWidth === innerWidth")
             assert profile.locator(".virtual-disclosure").is_visible()
-            locked = profile.locator(".virtual-editorial-post").filter(has_text="Solo suscriptores")
+            locked = profile.locator(".virtual-editorial-post").filter(has_text="Exclusivo para suscriptores")
             assert locked.count() == 4
             public_cards = profile.locator("article.virtual-editorial-post")
-            assert [i+1 for i,post in enumerate(public_cards.all()) if post.get_by_text("Solo suscriptores", exact=True).count()] == [4, 8, 12, 16]
+            assert [i+1 for i,post in enumerate(public_cards.all()) if post.get_by_text("Exclusivo para suscriptores", exact=True).count()] == [4, 8, 12, 16]
             assert locked.locator("img.editorial-photo").count() == 0
+            for post in locked.all():
+                media = post.locator(".editorial-member-media")
+                art = media.locator("img")
+                assert media.locator("svg").is_visible()
+                assert art.get_attribute("src").startswith("/creadores/adelantos/")
+                assert art.get_attribute("alt") == ""
+                art.scroll_into_view_if_needed()
+                assert art.evaluate("img => img.decode().then(() => img.naturalWidth > 0 && getComputedStyle(img).filter.includes('blur') && Math.abs(img.offsetWidth-img.parentElement.clientWidth)<2)")
+            assert profile.locator(".creator-gallery img[src^='/creadores/adelantos/']").count() == 0
             locked.first.get_by_role("button", name="Comprobar acceso").click()
             locked.first.get_by_text("Las suscripciones todavía no están disponibles.", exact=False).wait_for()
             assert profile.locator(".editorial-actions").count()==0

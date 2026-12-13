@@ -45,7 +45,11 @@ test('covers and story photos are distinct, and Selenia has a separate pool stor
   assert.equal(premium.length,4);
   assert.deepEqual(creator.posts.flatMap((p,i)=>p.membersOnly?[i+1]:[]),[4,8,12,16]);
   assert.equal(premium[0].id,creator.handle==='selenia'?'paleta-editorial':'diario-ruta');
-  for(const post of premium)assert.deepEqual(Object.keys(post).sort(),['caption','id','membersOnly','title','topic']);
+  for(const post of premium){
+   assert.deepEqual(Object.keys(post).sort(),['caption','id','memberPreviewPhoto','membersOnly','title','topic']);
+   assert.match(post.memberPreviewPhoto,new RegExp('^/creadores/adelantos/'+creator.handle+'-[a-z-]+\.webp$'));
+   checkAsset(post.memberPreviewPhoto);
+  }
   assert.equal(creator.posts.filter(p=>p.photo).length,1+expectedCount);
   assert.equal(creator.photo,'/creadores/portadas/'+creator.handle+'-estudio.webp');
   checkAsset(creator.photo);
@@ -59,6 +63,6 @@ test('covers and story photos are distinct, and Selenia has a separate pool stor
   }
  }
  assert.equal(photos.size,13);
- assert.equal(digests.size,17);
+ assert.equal(digests.size,25);
  assert.equal(findVirtualCreator('selenia').posts.find(p=>p.id==='piscina')?.photo,'/creadores/series/selenia-piscina.webp');
 });
