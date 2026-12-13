@@ -17,3 +17,7 @@ El propietario corrigió el nombre a RealFans y pidió modificar el proyecto ori
 ## 2026-12-12 — [CONFIRMADO] Repositorio realfans
 
 El propietario actualizó el nombre del repositorio a `medinacaj/realfans`. GitHub confirma el mismo ID `1494381763`, visibilidad pública, rama `main` y permisos de escritura/administración. URL canónica: https://github.com/medinacaj/realfans. Sustituye las referencias anteriores a `creator-hub` y `fan-directo`. No se modificó código ni configuración de Vercel; la vinculación Git de Vercel y el despliegue permanecen pendientes de verificación.
+
+## 2026-12-12 — [CONFIRMADO] FanHello sustituye las marcas anteriores
+
+El propietario eligió FanHello y renombró el repositorio original (ID `1494381763`) a `medinacaj/fanhello`. Vercel conserva el proyecto original `prj_0NfmuGLZthsf7QRg2fcO4tZaMjBt`, renombrado a `fanhello`. Dominio canónico elegido: `https://fanhello.vercel.app`, asignado y verificado por Vercel. Esta decisión sustituye las anteriores denominaciones y URL de marca. La disponibilidad jurídica no se ha certificado. Mantener identificadores internos CREATORHUB y base de datos por compatibilidad; conservar seguridad y datos existentes. No habilitar registro ni pagos por un cambio nominal.
