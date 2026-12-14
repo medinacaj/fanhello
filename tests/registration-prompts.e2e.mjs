@@ -26,6 +26,17 @@ assert.equal(creatorCard.includes('href="/registro?tipo=creador"'),open,'home cr
 assert.equal(welcome.includes('href="/explorar"'),!open,'home hero public fallback');
 assert.equal(creatorCard.includes('href="/creadores"'),!open,'home creator public fallback');
 assert.ok(welcome.includes('href="/creadores"'),'home hero keeps creator directory');
+if(mode==='closed'){
+ const login=await html('/ingresar');
+ const main=login.match(/<main id="main"[^>]*>[\s\S]*?<\/main>/)?.[0];
+ assert.ok(main?.includes('El acceso a cuentas todavía no está habilitado.'),'closed login message remains');
+ assert.ok(main.includes('href="/explorar"'),'closed login retains public discovery');
+ assert.ok(!main.includes('href="/registro"'),'closed login must not advertise account creation');
+}
+if(mode==='open'){
+ const login=await html('/ingresar');
+ assert.ok(login.includes('Crear cuenta'),'open login retains account creation');
+}
 if(mode!=='unavailable'){
  const registration=await html('/registro');
  assert.equal(registration.includes('El registro aún no está habilitado.'),!open,'direct registration route');
