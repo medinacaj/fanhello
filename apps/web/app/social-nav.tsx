@@ -14,12 +14,12 @@ const paths:Record<SymbolName,ReactNode>={
  feed:<><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7 8h10M7 12h10M7 16h6"/></>
 };
 export function SocialIcon({name}:{name:SymbolName}){return <svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">{paths[name]}</svg>;}
-export function SocialNav(){
+export function SocialNav({showRegistration}:{showRegistration:boolean}){
  const path=usePathname();
  const links:{href:string;label:string;icon:SymbolName}[]=[{href:'/explorar',label:'Explorar',icon:'search'},{href:'/creadores',label:'Creadores',icon:'people'},{href:'/comunidad',label:'Comunidad',icon:'people'}];
  return <aside className="social-rail"><nav aria-label="Principal">{links.map(l=>{
   const active=l.href==='/'?path==='/':path===l.href||path.startsWith(l.href+'/');
   return <a key={l.href} href={l.href} aria-current={active?'page':undefined} className={active?'nav-active':undefined}><SocialIcon name={l.icon}/><span>{l.label}</span></a>;
- })}</nav><a className="rail-create" href="/registro"><SocialIcon name="person"/>Crear cuenta</a></aside>;
+ })}</nav>{showRegistration&&<a className="rail-create" href="/registro"><SocialIcon name="person"/>Crear cuenta</a>}</aside>;
 }
 

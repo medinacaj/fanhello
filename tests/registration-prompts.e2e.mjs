@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+const origin=process.env.FANHELLO_TEST_ORIGIN;
+const mode=process.env.FANHELLO_TEST_REGISTRATION_MODE;
+assert.ok(origin && ['closed','open','unavailable'].includes(mode));
+const open=mode==='open';
+async function html(path){const r=await fetch(origin+path);assert.equal(r.status,200,path);return r.text();}
+const [directory,community]=await Promise.all(['/creadores','/comunidad'].map(html));
+for(const page of [directory,community]){
+ const header=page.match(/<nav aria-label="Acceso a FanHello"[\s\S]*?<\/nav>/)?.[0]??page.match(/<nav class="header-actions" aria-label="Acceso a FanHello">[\s\S]*?<\/nav>/)?.[0];
+ const rail=page.match(/<aside class="social-rail">[\s\S]*?<\/aside>/)?.[0];
+ assert.ok(header && rail,'shared navigation');
+ assert.equal(header.includes('href="/registro"'),open,'header registration gate');
+ assert.equal(rail.includes('href="/registro"'),open,'navigation registration gate');
+ assert.ok(header.includes('href="/ingresar"'),'login remains in the header');
+}
+const section=community.match(/<section><h2>Participa en la comunidad<\/h2>[\s\S]*?<\/section>/)?.[0];
+assert.ok(section,'community participation section');
+assert.equal(section.includes('href="/registro"'),open,'community registration gate');
+assert.equal(section.includes('href="/creadores"'),!open,'closed community fallback');
+assert.ok(section.includes('href="/ingresar"'),'login remains in Community');
+if(mode!=='unavailable'){
+ const registration=await html('/registro');
+ assert.equal(registration.includes('El registro aún no está habilitado.'),!open,'direct registration route');
+}
+console.log('Registration prompts:',mode,'passed');
